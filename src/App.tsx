@@ -10,6 +10,7 @@ import { Session, type SessionSummary } from './screens/Session'
 import { Setup } from './screens/Setup'
 import { Stickers } from './screens/Stickers'
 import { Wardrobe } from './screens/Wardrobe'
+import { music } from './services/music'
 import { stopSpeaking } from './services/speech'
 import { useStore } from './state/store'
 
@@ -28,6 +29,18 @@ export default function App() {
   const runs = useRef(0)
   const screenRef = useRef(screen)
   screenRef.current = screen
+
+  // 背景音乐：主页这些画面正常播，练习时小声（或不播），家长区、第一次设定不播
+  const settings = child?.settings
+  useEffect(() => {
+    music.configure({ enabled: settings?.music ?? false, volume: settings?.musicVolume ?? 0.3 })
+  }, [settings?.music, settings?.musicVolume])
+  useEffect(() => {
+    if (!settings) music.setMode('off')
+    else if (screen.name === 'session') music.setMode(settings.musicInGames ? 'game' : 'off')
+    else if (screen.name === 'parent') music.setMode('off')
+    else music.setMode('menu')
+  }, [screen.name, settings])
 
   // Android 返回键：回主页；在主页就把 app 放到后台（不会关掉，也不会丢资料）
   useEffect(() => {

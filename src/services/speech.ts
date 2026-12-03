@@ -3,6 +3,7 @@
 import { Capacitor } from '@capacitor/core'
 import { QueueStrategy, TextToSpeech } from '@capacitor-community/text-to-speech'
 import { VOICE_LANGS } from '../core/i18n'
+import { music } from './music'
 import type { Lang } from '../core/types'
 
 const isNative = Capacitor.isNativePlatform()
@@ -35,6 +36,7 @@ export async function speak(text: string, lang: Lang, rate = 0.9): Promise<void>
   const my = ++seq
   const code = await resolveLang(lang)
   if (my !== seq || !code) return
+  music.duck(true)
   try {
     await TextToSpeech.speak({
       text,
@@ -46,11 +48,15 @@ export async function speak(text: string, lang: Lang, rate = 0.9): Promise<void>
     })
   } catch {
     // 没有语音也可以继续玩
+  } finally {
+    // 只有最后一句说完才把音乐调回来
+    if (my === seq) music.duck(false)
   }
 }
 
 export function stopSpeaking(): void {
   seq++
+  music.duck(false)
   TextToSpeech.stop().catch(() => {})
 }
 

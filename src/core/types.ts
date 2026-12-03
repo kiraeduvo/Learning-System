@@ -208,6 +208,12 @@ export interface ChildSettings {
   unlockAll: boolean
   /** 主页现在选的科目 */
   subject: Subject
+  /** 背景音乐（儿歌） */
+  music: boolean
+  /** 练习的时候也小声播放 */
+  musicInGames: boolean
+  /** 音乐音量 0–1 */
+  musicVolume: number
 }
 
 export interface RewardGoal {

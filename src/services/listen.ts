@@ -3,6 +3,7 @@
 
 import { Capacitor } from '@capacitor/core'
 import { SpeechRecognition } from '@capacitor-community/speech-recognition'
+import { music } from './music'
 
 export type ListenOutcome =
   | { status: 'heard'; matches: string[] }
@@ -35,8 +36,17 @@ declare global {
 const isNative = Capacitor.isNativePlatform()
 let webRec: WebRecognition | null = null
 
-/** 听一次（孩子说完、停下来就结束） */
+/** 听一次（孩子说完、停下来就结束）。听的时候背景音乐暂停 */
 export async function listen(lang = 'en-US'): Promise<ListenOutcome> {
+  music.pauseForMic(true)
+  try {
+    return await listenOnce(lang)
+  } finally {
+    music.pauseForMic(false)
+  }
+}
+
+async function listenOnce(lang: string): Promise<ListenOutcome> {
   if (window.__speechMock) {
     try {
       return { status: 'heard', matches: await window.__speechMock(lang) }

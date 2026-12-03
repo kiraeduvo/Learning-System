@@ -428,6 +428,28 @@ export function Parent({ onBack }: { onBack: () => void }) {
             />
           </div>
           <Toggle label="音效" on={s.sound} onChange={(sound) => set({ sound })} />
+          <Toggle label="背景音乐（儿歌）" on={s.music} onChange={(music) => set({ music })} />
+          {s.music && (
+            <>
+              <Toggle
+                label="练习的时候也小声播放"
+                on={s.musicInGames}
+                onChange={(musicInGames) => set({ musicInGames })}
+              />
+              <div className="field">
+                <span>音乐音量</span>
+                <Seg<number>
+                  value={s.musicVolume}
+                  options={[
+                    { value: 0.15, label: '小' },
+                    { value: 0.3, label: '中' },
+                    { value: 0.5, label: '大' },
+                  ]}
+                  onChange={(musicVolume) => set({ musicVolume })}
+                />
+              </div>
+            </>
+          )}
           <Toggle
             label="全部游戏都开放（不用按顺序）"
             on={s.unlockAll}

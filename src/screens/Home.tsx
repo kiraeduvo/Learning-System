@@ -6,6 +6,7 @@ import { ui } from '../core/i18n'
 import { unlockedSkills } from '../core/learning'
 import { skillSubject } from '../core/skills'
 import type { ChildProfile, SkillId, Subject } from '../core/types'
+import { music } from '../services/music'
 import { speak } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
@@ -95,6 +96,20 @@ export function Home({
           <StarIcon size={30} />
           <span>{child.stars}</span>
         </div>
+        {child.settings.music && (
+          <button
+            type="button"
+            className="music-btn"
+            onClick={() => {
+              sfx.tap()
+              music.next()
+            }}
+            aria-label="next song"
+            data-music
+          >
+            🎵
+          </button>
+        )}
         <button type="button" className="parent-btn" onClick={() => setGate(true)} aria-label="家长区">
           ⚙︎
         </button>

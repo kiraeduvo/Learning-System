@@ -14,6 +14,9 @@ export const DEFAULT_SETTINGS: ChildSettings = {
   sound: true,
   unlockAll: false,
   subject: 'math',
+  music: true,
+  musicInGames: true,
+  musicVolume: 0.3,
 }
 
 export const NO_OUTFIT: Outfit = { hat: null, glasses: null, neck: null }
@@ -64,6 +67,12 @@ function normalizeChild(raw: unknown): ChildProfile | null {
       ...s,
       lang: LANGS.includes(s.lang as Lang) ? (s.lang as Lang) : DEFAULT_SETTINGS.lang,
       subject: s.subject === 'english' ? 'english' : 'math',
+      music: typeof s.music === 'boolean' ? s.music : DEFAULT_SETTINGS.music,
+      musicInGames: typeof s.musicInGames === 'boolean' ? s.musicInGames : DEFAULT_SETTINGS.musicInGames,
+      musicVolume:
+        typeof s.musicVolume === 'number' && s.musicVolume >= 0 && s.musicVolume <= 1
+          ? s.musicVolume
+          : DEFAULT_SETTINGS.musicVolume,
     },
     reward: c.reward && typeof c.reward.goalStars === 'number' ? c.reward : null,
     stars: typeof c.stars === 'number' ? c.stars : 0,
