@@ -2,6 +2,7 @@ import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
 import type { SkillId } from './core/types'
+import { Chat } from './screens/Chat'
 import { Home } from './screens/Home'
 import { Parent } from './screens/Parent'
 import { PickChild } from './screens/PickChild'
@@ -17,7 +18,9 @@ import { useStore } from './state/store'
 type Screen =
   | { name: 'home' }
   | { name: 'session'; focusSkill?: SkillId; run: number }
-  | { name: 'reward'; summary: SessionSummary }
+  | { name: 'chat'; run: number }
+  /** chat：聊天的奖励（"再玩一次"是再聊一次） */
+  | { name: 'reward'; summary: SessionSummary; chat?: { canAgain: boolean } }
   | { name: 'stickers' }
   | { name: 'wardrobe' }
   | { name: 'parent' }
@@ -38,7 +41,8 @@ export default function App() {
   useEffect(() => {
     if (!settings) music.setMode('off')
     else if (screen.name === 'session') music.setMode(settings.musicInGames ? 'game' : 'off')
-    else if (screen.name === 'parent') music.setMode('off')
+    // 聊天要一直听孩子说话，不放音乐
+    else if (screen.name === 'parent' || screen.name === 'chat') music.setMode('off')
     else music.setMode('menu')
   }, [screen.name, settings])
 
@@ -60,6 +64,7 @@ export default function App() {
   if (!child) return <Setup />
 
   const startSession = (focusSkill?: SkillId) => setScreen({ name: 'session', focusSkill, run: ++runs.current })
+  const startChat = () => setScreen({ name: 'chat', run: ++runs.current })
   const home = () => setScreen({ name: 'home' })
 
   switch (screen.name) {
@@ -74,11 +79,20 @@ export default function App() {
           onDone={(summary) => setScreen({ name: 'reward', summary })}
         />
       )
+    case 'chat':
+      return (
+        <Chat
+          key={screen.run}
+          onExit={home}
+          onDone={(summary, canAgain) => setScreen({ name: 'reward', summary, chat: { canAgain } })}
+        />
+      )
     case 'reward':
       return (
         <Reward
           summary={screen.summary}
-          onAgain={() => startSession(screen.summary.focusSkill)}
+          canAgain={screen.chat?.canAgain}
+          onAgain={() => (screen.chat ? startChat() : startSession(screen.summary.focusSkill))}
           onHome={home}
         />
       )
@@ -92,6 +106,7 @@ export default function App() {
       return (
         <Home
           onPlay={startSession}
+          onChat={startChat}
           onStickers={() => setScreen({ name: 'stickers' })}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}

@@ -257,6 +257,12 @@ type UiKey =
   | 'subjectEnglish'
   | 'micNotWorking'
   | 'dressUp'
+  | 'chatTile'
+  | 'chatNeedsSetup'
+  | 'chatDoneToday'
+  | 'chatWhatTopic'
+  | 'chatOops'
+  | 'chatContinue'
 
 const UI: Record<UiKey, Record<Lang, string>> = {
   tryAgain: { zh: '再试一次', ms: 'Cuba lagi', en: 'Try again' },
@@ -289,6 +295,24 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   subjectMath: { zh: '数学', ms: 'Matematik', en: 'Maths' },
   dressUp: { zh: '换装', ms: 'Tukar baju', en: 'Dress up' },
   subjectEnglish: { zh: '英文', ms: 'Bahasa Inggeris', en: 'English' },
+  chatTile: { zh: '跟{buddy}聊天', ms: 'Sembang dengan {buddy}', en: 'Chat with {buddy}' },
+  chatNeedsSetup: {
+    zh: '请爸爸妈妈先到家长区设定 AI 聊天',
+    ms: 'Minta ibu bapa sediakan sembang AI di ruang ibu bapa dulu',
+    en: 'Ask a grown-up to set up AI chat in the parent area first',
+  },
+  chatDoneToday: {
+    zh: '今天聊够了，明天再聊吧！',
+    ms: 'Cukuplah bersembang hari ini. Jumpa esok!',
+    en: "That's enough chatting for today. See you tomorrow!",
+  },
+  chatWhatTopic: { zh: '想聊什么？点一个吧！', ms: 'Nak sembang tentang apa? Pilih satu!', en: 'What shall we talk about? Pick one!' },
+  chatOops: {
+    zh: '{buddy}现在听不到，等一下再试试',
+    ms: '{buddy} tak dapat dengar sekarang. Cuba lagi nanti',
+    en: "{buddy} can't hear you right now. Let's try again soon",
+  },
+  chatContinue: { zh: '继续聊天', ms: 'Sambung', en: 'Continue' },
   micNotWorking: {
     zh: '麦克风现在不能用，请爸爸妈妈帮忙看看',
     ms: 'Mikrofon tidak berfungsi. Minta bantuan ibu bapa',

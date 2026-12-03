@@ -1,7 +1,7 @@
 // 存档：全部存在手机里（不需要上网）。也可以导出/还原备份。
 
 import { Preferences } from '@capacitor/preferences'
-import type { AppData, AvatarId, ChildProfile, ChildSettings, Lang, Outfit } from '../core/types'
+import type { AppData, AvatarId, ChatModel, ChildProfile, ChildSettings, Lang, Outfit } from '../core/types'
 
 const KEY = 'learning-system-data-v1'
 const BACKUP_TAG = 'learning-system-backup'
@@ -17,7 +17,15 @@ export const DEFAULT_SETTINGS: ChildSettings = {
   music: true,
   musicInGames: true,
   musicVolume: 0.3,
+  chatModel: 'claude-opus-5-5',
+  chatMinutes: 5,
+  chatDailyMinutes: 15,
+  chatHelp: true,
 }
+
+const CHAT_MODELS: ChatModel[] = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']
+const num = (v: unknown, min: number, max: number, fallback: number) =>
+  typeof v === 'number' && v >= min && v <= max ? v : fallback
 
 export const NO_OUTFIT: Outfit = { hat: null, glasses: null, neck: null }
 
@@ -73,6 +81,10 @@ function normalizeChild(raw: unknown): ChildProfile | null {
         typeof s.musicVolume === 'number' && s.musicVolume >= 0 && s.musicVolume <= 1
           ? s.musicVolume
           : DEFAULT_SETTINGS.musicVolume,
+      chatModel: CHAT_MODELS.includes(s.chatModel as ChatModel) ? (s.chatModel as ChatModel) : DEFAULT_SETTINGS.chatModel,
+      chatMinutes: num(s.chatMinutes, 1, 30, DEFAULT_SETTINGS.chatMinutes),
+      chatDailyMinutes: num(s.chatDailyMinutes, 1, 120, DEFAULT_SETTINGS.chatDailyMinutes),
+      chatHelp: typeof s.chatHelp === 'boolean' ? s.chatHelp : DEFAULT_SETTINGS.chatHelp,
     },
     reward: c.reward && typeof c.reward.goalStars === 'number' ? c.reward : null,
     stars: typeof c.stars === 'number' ? c.stars : 0,

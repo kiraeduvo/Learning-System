@@ -15,10 +15,13 @@ import './wardrobe.css'
 
 export function Reward({
   summary,
+  canAgain: canAgainProp,
   onAgain,
   onHome,
 }: {
   summary: SessionSummary
+  /** 可不可以再玩一次（没给就看今天练习的次数） */
+  canAgain?: boolean
   onAgain: () => void
   onHome: () => void
 }) {
@@ -41,7 +44,7 @@ export function Reward({
   }, [summary, lang, rate, newOutfits.length])
 
   if (!child) return null
-  const canAgain = !limitReached(child)
+  const canAgain = canAgainProp ?? !limitReached(child)
 
   return (
     <div className="screen reward">

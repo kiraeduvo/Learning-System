@@ -10,6 +10,13 @@ const isNative = Capacitor.isNativePlatform()
 const resolved = new Map<Lang, string | null>()
 let seq = 0
 
+// 测试用：设定 window.__ttsMock 就不用真的读出来（可以记下读了什么）
+declare global {
+  interface Window {
+    __ttsMock?: (text: string, lang: Lang) => Promise<void>
+  }
+}
+
 export type VoiceStatus = 'ok' | 'fallback' | 'missing'
 
 async function resolveLang(lang: Lang): Promise<string | null> {
@@ -34,6 +41,10 @@ async function resolveLang(lang: Lang): Promise<string | null> {
 /** 读出一句话（会打断上一句） */
 export async function speak(text: string, lang: Lang, rate = 0.9): Promise<void> {
   const my = ++seq
+  if (window.__ttsMock) {
+    await window.__ttsMock(text, lang).catch(() => {})
+    return
+  }
   const code = await resolveLang(lang)
   if (my !== seq || !code) return
   music.duck(true)

@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { dateKey } from '../core/dates'
 import { ui } from '../core/i18n'
 import { unlockedSkills } from '../core/learning'
+import { CHARACTER_NAMES } from '../core/outfits'
 import { skillSubject } from '../core/skills'
 import type { ChildProfile, SkillId, Subject } from '../core/types'
+import { getApiKey } from '../services/chatStore'
 import { music } from '../services/music'
 import { speak } from '../services/speech'
 import { sfx } from '../services/sfx'
@@ -16,6 +18,7 @@ import { useViewport } from '../ui/hooks'
 import { SkillIcon } from '../ui/SkillIcon'
 import { ParentGate } from './ParentGate'
 import { hasUnseenOutfits } from './Wardrobe'
+import './chat.css'
 
 let greeted = false
 
@@ -31,12 +34,14 @@ export function limitReached(child: ChildProfile): boolean {
 
 export function Home({
   onPlay,
+  onChat,
   onStickers,
   onWardrobe,
   onParent,
   onPickChild,
 }: {
   onPlay: (focusSkill?: SkillId) => void
+  onChat: () => void
   onStickers: () => void
   onWardrobe: () => void
   onParent: () => void
@@ -45,6 +50,15 @@ export function Home({
   const { child, data, updateChild } = useStore()
   const { w, h } = useViewport()
   const [gate, setGate] = useState(false)
+  // AI 聊天：家长设定了 API key 没有（没有的话小图示上有一个锁）
+  const [hasKey, setHasKey] = useState<boolean | null>(null)
+  useEffect(() => {
+    let alive = true
+    void getApiKey().then((k) => alive && setHasKey(!!k))
+    return () => {
+      alive = false
+    }
+  }, [])
   const lang = child?.settings.lang ?? 'zh'
   const rate = child?.settings.speechRate ?? 0.9
   const name = child?.name ?? ''
@@ -165,6 +179,26 @@ export function Home({
             ))}
           </div>
           <div className="games-grid" style={{ gridTemplateColumns: `repeat(auto-fill, ${tile}px)` }}>
+            {subject === 'english' && (
+              <button
+                type="button"
+                className="game-tile chat-tile"
+                style={{ width: tile, height: tile }}
+                onClick={() => {
+                  sfx.unlock()
+                  sfx.tap()
+                  onChat()
+                }}
+                data-chat-tile
+              >
+                <Buddy character={child.avatar} outfit={child.outfit} size={tile * 0.58} mood="happy" />
+                <span className="chat-tile-bubble" style={{ fontSize: tile * 0.24 }}>
+                  💬
+                </span>
+                {hasKey === false && <span className="chat-tile-lock">🔒</span>}
+                <span className="tile-label">{ui('chatTile', lang, { buddy: CHARACTER_NAMES[child.avatar][lang] })}</span>
+              </button>
+            )}
             {games.map((s) => (
               <button
                 key={s.id}

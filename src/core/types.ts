@@ -214,7 +214,18 @@ export interface ChildSettings {
   musicInGames: boolean
   /** 音乐音量 0–1 */
   musicVolume: number
+  /** AI 聊天用哪个模型 */
+  chatModel: ChatModel
+  /** 每次聊几分钟 */
+  chatMinutes: number
+  /** 每天最多聊几分钟 */
+  chatDailyMinutes: number
+  /** 听不懂时用孩子的语言（中文 / 马来文）帮忙 */
+  chatHelp: boolean
 }
+
+/** AI 聊天的模型（Claude） */
+export type ChatModel = 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-5-5'
 
 export interface RewardGoal {
   goalStars: number

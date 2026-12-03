@@ -1,7 +1,7 @@
 // 家长区：设定、进度、奖励、语音、备份（只有中文介面）
 
 import { Share } from '@capacitor/share'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { dateKey, preschoolLevel } from '../core/dates'
 import { LANG_LABEL } from '../core/i18n'
 import { isUnlocked, MASTERY_LABEL_ZH, masteryLevel } from '../core/learning'
@@ -13,47 +13,9 @@ import { makeBackup, newChild, parseBackup } from '../services/storage'
 import { useStore } from '../state/store'
 import { Avatar } from '../ui/art'
 import { ChildForm } from './Setup'
+import { AiSection, ChatLogSection } from './ParentAi'
+import { Section, Seg, Toggle } from './parentUi'
 import { sessionsToday } from './Home'
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="p-section">
-      <h2>{title}</h2>
-      {children}
-    </section>
-  )
-}
-
-function Seg<T extends string | number>({
-  value,
-  options,
-  onChange,
-}: {
-  value: T
-  options: { value: T; label: string }[]
-  onChange: (v: T) => void
-}) {
-  return (
-    <div className="seg">
-      {options.map((o) => (
-        <button key={String(o.value)} type="button" className={o.value === value ? 'on' : ''} onClick={() => onChange(o.value)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <label className="toggle-row">
-      <span>{label}</span>
-      <button type="button" className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} aria-pressed={on}>
-        <span />
-      </button>
-    </label>
-  )
-}
 
 function formatDate(ts: number): string {
   if (!ts) return '—'
@@ -518,6 +480,8 @@ export function Parent({ onBack }: { onBack: () => void }) {
         <ProgressSection child={child} />
         <VoiceSection lang={s.lang} rate={s.speechRate} />
         <ListenSection />
+        <AiSection child={child} set={set} />
+        <ChatLogSection child={child} />
         <BackupSection />
 
         <Section title="关于">
