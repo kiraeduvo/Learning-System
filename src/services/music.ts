@@ -240,4 +240,4 @@ declare global {
     __music?: { current: () => string | null }
   }
 }
-window.__music = { current: music.current }
+if (typeof window !== 'undefined') window.__music = { current: music.current }
