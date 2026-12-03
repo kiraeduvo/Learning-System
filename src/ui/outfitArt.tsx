@@ -12,7 +12,7 @@
 import type { ReactElement } from 'react'
 import type { AvatarId } from '../core/types'
 import type { OutfitSlot } from '../core/outfits'
-import { PALETTE } from './art'
+import { PALETTE } from './palette'
 
 export interface ItemLayers {
   behind?: ReactElement

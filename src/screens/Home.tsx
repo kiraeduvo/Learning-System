@@ -187,9 +187,7 @@ export function Home({
               }}
               data-wardrobe
             >
-              <span className="sticker-tile-icon" style={{ fontSize: tile * 0.4 }}>
-                👗
-              </span>
+              <Buddy character={child.avatar} outfit={child.outfit} size={tile * 0.62} />
               <span className="tile-label">{ui('dressUp', lang)}</span>
               {hasUnseenOutfits(child.id, child.stars) && (
                 <span className="wd-tile-new" data-new-outfit>

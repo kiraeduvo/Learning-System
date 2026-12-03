@@ -210,7 +210,7 @@ export function Session({
 
       <div className="prompt-row">
         <span className="mascot-small">
-          <Buddy character={child.avatar} outfit={child.outfit} size={64} mood={mood} />
+          <Buddy character={child.avatar} outfit={child.outfit} size={74} mood={mood} />
         </span>
         <button type="button" className="prompt-bubble" onClick={() => say(promptText(question.prompt, lang))}>
           <span className="speaker">🔊</span>

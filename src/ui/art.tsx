@@ -1,17 +1,14 @@
 // 所有图案都是自己画的 SVG：可以换颜色、离线也能用
 
 import type { ReactElement } from 'react'
-import type { AvatarId, ColorName, Item, ObjectKind, ShapeKind } from '../core/types'
+import type { AvatarId, ColorName, Item, ObjectKind, Outfit, ShapeKind } from '../core/types'
+import { Buddy } from './Buddy'
 
-export const PALETTE: Record<ColorName, { fill: string; dark: string; light: string }> = {
-  red: { fill: '#F2545B', dark: '#C93C43', light: '#FF9A9E' },
-  blue: { fill: '#4A90E2', dark: '#2F6FBF', light: '#8DBDF3' },
-  yellow: { fill: '#FFC93C', dark: '#D9A21B', light: '#FFE08A' },
-  green: { fill: '#4CC66B', dark: '#2E9E4C', light: '#95E3A9' },
-  purple: { fill: '#9B6BDF', dark: '#7446B8', light: '#C7AEF2' },
-  orange: { fill: '#FF8C42', dark: '#DE6A1D', light: '#FFB989' },
-  pink: { fill: '#FF7EB6', dark: '#DB5596', light: '#FFB3D4' },
-}
+const NO_OUTFIT: Outfit = { hat: null, glasses: null, neck: null }
+
+import { PALETTE } from './palette'
+
+export { PALETTE }
 
 const DEFAULT_COLOR: Record<ObjectKind, ColorName> = {
   apple: 'red',
@@ -259,58 +256,10 @@ export function Mascot({ size, mood = 'happy' }: { size: number; mood?: Mood }) 
   )
 }
 
-const AVATAR_COLORS: Record<AvatarId, { head: string; ear: string; inner: string }> = {
-  bear: { head: '#D99A66', ear: '#C98B5A', inner: '#F2C9A0' },
-  bunny: { head: '#F4F0EC', ear: '#F4F0EC', inner: '#FFC1D3' },
-  chick: { head: '#FFD54A', ear: '#FFD54A', inner: '#FFD54A' },
-  cat: { head: '#FF9F5A', ear: '#FF9F5A', inner: '#FFC1D3' },
-}
-
 /** 孩子的头像 */
 export function Avatar({ id, size }: { id: AvatarId; size: number }) {
-  const c = AVATAR_COLORS[id]
-  return (
-    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true">
-      {id === 'bear' && (
-        <>
-          <circle cx="28" cy="32" r="16" fill={c.ear} />
-          <circle cx="92" cy="32" r="16" fill={c.ear} />
-          <circle cx="28" cy="32" r="8" fill={c.inner} />
-          <circle cx="92" cy="32" r="8" fill={c.inner} />
-        </>
-      )}
-      {id === 'bunny' && (
-        <>
-          <ellipse cx="42" cy="26" rx="11" ry="26" fill={c.ear} stroke="#E2D9CF" strokeWidth="2" />
-          <ellipse cx="78" cy="26" rx="11" ry="26" fill={c.ear} stroke="#E2D9CF" strokeWidth="2" />
-          <ellipse cx="42" cy="28" rx="5" ry="17" fill={c.inner} />
-          <ellipse cx="78" cy="28" rx="5" ry="17" fill={c.inner} />
-        </>
-      )}
-      {id === 'cat' && (
-        <>
-          <path d="M22 50 26 14l26 22Z" fill={c.ear} />
-          <path d="M98 50 94 14 68 36Z" fill={c.ear} />
-        </>
-      )}
-      {id === 'chick' && <path d="M56 14c2-8 10-8 10 0-4-2-6-2-10 0Z" fill="#F2A900" />}
-      <circle cx="60" cy="66" r="44" fill={c.head} stroke={id === 'bunny' ? '#E2D9CF' : 'none'} strokeWidth="2" />
-      <circle cx="44" cy="62" r="6" fill={INK} />
-      <circle cx="76" cy="62" r="6" fill={INK} />
-      <circle cx="46" cy="60" r="2" fill="#fff" />
-      <circle cx="78" cy="60" r="2" fill="#fff" />
-      {id === 'chick' ? (
-        <path d="M50 76h20l-10 10Z" fill="#FF8C42" />
-      ) : (
-        <>
-          <ellipse cx="60" cy="76" rx="6" ry="4.5" fill={id === 'bear' ? '#3A2A20' : '#FF7EB6'} />
-          <path d="M52 84c4 4 12 4 16 0" stroke="#3A2A20" strokeWidth="3" fill="none" strokeLinecap="round" />
-        </>
-      )}
-      <circle cx="34" cy="80" r="6" fill="#FF8FA3" opacity="0.45" />
-      <circle cx="86" cy="80" r="6" fill="#FF8FA3" opacity="0.45" />
-    </svg>
-  )
+  // 跟换装里的主角同一套画法（不戴东西）
+  return <Buddy character={id} outfit={NO_OUTFIT} size={size} />
 }
 
 /** 星星（奖励用） */
