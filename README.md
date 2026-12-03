@@ -7,7 +7,25 @@ Pranombor（数前概念）、Konsep Nombor（数的概念）、Bentuk dan Ruang
 - 全程有语音读题（中文 / Bahasa Melayu / English）
 - 题目是自动生成的，可以一直练；会按孩子的表现自动调难度
 
-## 英文：看图说英文（3 种）
+## 英文：看图说英文（8 种，100 多个字）
+
+| 主题 | 例子 |
+|---|---|
+| 说出东西、颜色、数字 | cat、red、three |
+| 动物（18 个） | dog、cow、elephant、tiger、butterfly… |
+| 水果和食物（18 个） | banana、mango、coconut、rice、noodles… |
+| 身体（12 个） | nose、eye、hand、tooth… |
+| 日常东西（18 个） | book、shoe、bag、umbrella、teddy bear… |
+| 大自然和交通（19 个） | sun、rainbow、bus、lorry、fire engine… |
+
+五个主题的玩法：难度 1「听一听，点出来」（Where is the dog?，不用麦克风）→ 难度 2 跟着说 → 难度 3 自己说（What's this?）。
+
+## 换装
+
+孩子可以选主角（小熊、小兔、小鸡、小猫），给它戴帽子、眼镜、领结（24 件）。
+集到一定的星星就开放（星星不会用掉）；新开放的有 NEW。主角会出现在主页、练习和奖励画面。
+
+## 英文：看图说英文（最早的 3 种）
 
 主页上面可以切换「123 数学」和「ABC 英文」。英文课全部用英文读题，孩子按大大的麦克风说英文：
 
