@@ -70,6 +70,13 @@ function checkQuestion(q: Question) {
       expect(new Set(q.options).size).toBe(q.options.length)
       break
     }
+    case 'speak': {
+      // 示范的字一定在"算对"的清单里，英文课用英文读
+      expect(q.accept).toContain(q.word)
+      expect(q.voiceLang).toBe('en')
+      expect(q.count).toBeGreaterThanOrEqual(1)
+      break
+    }
     case 'match': {
       // 每张数字卡刚好对一堆，数量不重复
       expect(q.groups.length).toBeGreaterThanOrEqual(2)

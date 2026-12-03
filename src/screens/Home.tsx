@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { dateKey } from '../core/dates'
 import { ui } from '../core/i18n'
 import { unlockedSkills } from '../core/learning'
-import type { ChildProfile, SkillId } from '../core/types'
+import { skillSubject } from '../core/skills'
+import type { ChildProfile, SkillId, Subject } from '../core/types'
 import { speak } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
@@ -36,7 +37,7 @@ export function Home({
   onParent: () => void
   onPickChild: () => void
 }) {
-  const { child, data } = useStore()
+  const { child, data, updateChild } = useStore()
   const { w, h } = useViewport()
   const [gate, setGate] = useState(false)
   const lang = child?.settings.lang ?? 'zh'
@@ -52,7 +53,14 @@ export function Home({
 
   if (!child) return null
   const done = limitReached(child)
-  const games = unlockedSkills(child.progress, child.settings.unlockAll)
+  const subject: Subject = child.settings.subject
+  const games = unlockedSkills(child.progress, child.settings.unlockAll).filter((s) => skillSubject(s) === subject)
+  const setSubject = (next: Subject) => {
+    if (next === subject) return
+    sfx.tap()
+    updateChild((c) => ({ ...c, settings: { ...c.settings, subject: next } }))
+    speak(ui(next === 'math' ? 'subjectMath' : 'subjectEnglish', next === 'english' ? 'en' : lang), next === 'english' ? 'en' : lang, rate)
+  }
   const reward = child.reward
   const rewardProgress = reward ? Math.max(0, Math.min(child.stars - reward.startStars, reward.goalStars)) : 0
 
@@ -121,6 +129,22 @@ export function Home({
         </section>
 
         <section className="games">
+          <div className="subject-tabs" role="tablist">
+            {(['math', 'english'] as const).map((sub) => (
+              <button
+                key={sub}
+                type="button"
+                role="tab"
+                aria-selected={subject === sub}
+                className={`subject-tab ${sub} ${subject === sub ? 'on' : ''}`}
+                onClick={() => setSubject(sub)}
+                data-subject={sub}
+              >
+                <span className="subject-icon">{sub === 'math' ? '123' : 'ABC'}</span>
+                <span className="subject-name">{ui(sub === 'math' ? 'subjectMath' : 'subjectEnglish', lang)}</span>
+              </button>
+            ))}
+          </div>
           <div className="games-grid" style={{ gridTemplateColumns: `repeat(auto-fill, ${tile}px)` }}>
             {games.map((s) => (
               <button

@@ -1,8 +1,8 @@
 // 学习流程：掌握度、自动调难度、开放新技能、每次练习选哪些技能
 
-import { SKILLS, SKILL_BY_ID, type SkillDef } from './skills'
+import { SKILLS, SKILL_BY_ID, skillSubject, type SkillDef } from './skills'
 import type { Rng } from './rng'
-import type { QuestionResult, SkillId, SkillProgress } from './types'
+import type { QuestionResult, SkillId, SkillProgress, Subject } from './types'
 
 /** 每一题对掌握度的影响（越大变化越快） */
 export const ALPHA = 0.25
@@ -96,6 +96,8 @@ export interface PlanOptions {
   rng: Rng
   /** 只玩某一个游戏 */
   focusSkill?: SkillId
+  /** 只练这一科（没写是数学） */
+  subject?: Subject
 }
 
 /**
@@ -110,7 +112,8 @@ export function planSession(progress: ProgressMap, opts: PlanOptions): SkillId[]
     return Array.from({ length: len }, () => opts.focusSkill as SkillId)
   }
 
-  const candidates = unlockedSkills(progress, opts.unlockAll)
+  const subject = opts.subject ?? 'math'
+  const candidates = unlockedSkills(progress, opts.unlockAll).filter((s) => skillSubject(s) === subject)
   const pool = [...candidates]
   const weights = pool.map((s) => skillWeight(progress[s.id], opts.now))
   const chosen: SkillDef[] = []

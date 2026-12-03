@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: ChildSettings = {
   speechRate: 0.9,
   sound: true,
   unlockAll: false,
+  subject: 'math',
 }
 
 export function emptyData(): AppData {
@@ -52,6 +53,7 @@ function normalizeChild(raw: unknown): ChildProfile | null {
       ...DEFAULT_SETTINGS,
       ...s,
       lang: LANGS.includes(s.lang as Lang) ? (s.lang as Lang) : DEFAULT_SETTINGS.lang,
+      subject: s.subject === 'english' ? 'english' : 'math',
     },
     reward: c.reward && typeof c.reward.goalStars === 'number' ? c.reward : null,
     stars: typeof c.stars === 'number' ? c.stars : 0,

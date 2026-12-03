@@ -6,6 +6,7 @@ import type { Difficulty, Question, SkillId } from './types'
 import { arithQuestion } from './games/arith'
 import { moreLessQuestion, sizeQuestion } from './games/compare'
 import { countQuestion } from './games/count'
+import { englishQuestion } from './games/english'
 import { matchQuestion } from './games/match'
 import { numeralQuestion } from './games/numeral'
 import { orderQuestion } from './games/order'
@@ -49,6 +50,10 @@ function generateOnce(skill: SkillId, d: Difficulty, rng: Rng): Question {
     case 'addition':
     case 'subtraction':
       return arithQuestion(skill, d, rng)
+    case 'engWords':
+    case 'engColors':
+    case 'engNumbers':
+      return englishQuestion(skill, d, rng)
   }
 }
 

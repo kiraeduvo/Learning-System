@@ -206,6 +206,15 @@ export function promptText(p: Prompt, lang: Lang): string {
       if (lang === 'zh') return `${numberWord(p.a, 'zh')}减${numberWord(p.b, 'zh')}等于几？`
       if (lang === 'ms') return `${cap(numberWord(p.a, 'ms'))} tolak ${numberWord(p.b, 'ms')} sama dengan berapa?`
       return `What is ${numberWord(p.a, 'en')} minus ${numberWord(p.b, 'en')}?`
+    // 英文口语：不管孩子设定什么语言，都是英文
+    case 'enRepeat':
+      return `${p.model}. Can you say ${p.word}?`
+    case 'enWhatIs':
+      return "What's this?"
+    case 'enWhatColour':
+      return 'What colour is it?'
+    case 'enHowMany':
+      return `How many ${OBJECT_WORDS[p.kind].en[1]}?`
     case 'matchNumbers':
       return {
         zh: '把数字放到一样多的那一堆',
@@ -242,6 +251,9 @@ type UiKey =
   | 'rewardReached'
   | 'stickerBook'
   | 'locked'
+  | 'subjectMath'
+  | 'subjectEnglish'
+  | 'micNotWorking'
 
 const UI: Record<UiKey, Record<Lang, string>> = {
   tryAgain: { zh: '再试一次', ms: 'Cuba lagi', en: 'Try again' },
@@ -271,10 +283,22 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   },
   stickerBook: { zh: '我的贴纸册', ms: 'Buku pelekat saya', en: 'My sticker book' },
   locked: { zh: '先玩其他游戏，这个很快就开放', ms: 'Main permainan lain dulu', en: 'Play the other games first' },
+  subjectMath: { zh: '数学', ms: 'Matematik', en: 'Maths' },
+  subjectEnglish: { zh: '英文', ms: 'Bahasa Inggeris', en: 'English' },
+  micNotWorking: {
+    zh: '麦克风现在不能用，请爸爸妈妈帮忙看看',
+    ms: 'Mikrofon tidak berfungsi. Minta bantuan ibu bapa',
+    en: "The microphone isn't working. Ask a grown-up for help",
+  },
 }
 
 export function ui(key: UiKey, lang: Lang, vars: Record<string, string | number> = {}): string {
   return UI[key][lang].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''))
+}
+
+/** 英文课：没听到 / 说得不对时，再示范一次（永远是英文） */
+export function enTryAgain(word: string): string {
+  return `Listen: ${word}. Your turn!`
 }
 
 /** 语音引擎用的语言代码，按顺序试 */

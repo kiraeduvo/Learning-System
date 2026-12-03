@@ -7,12 +7,13 @@ import { praise, promptText } from '../core/i18n'
 import { applyResult, planSession } from '../core/learning'
 import { defaultRng } from '../core/rng'
 import { pickNewSticker, type StickerDef } from '../core/stickers'
-import type { ChildProfile, Question, SkillId } from '../core/types'
+import type { ChildProfile, Lang, Question, SkillId } from '../core/types'
 import { ChoiceEngine } from '../engines/ChoiceEngine'
 import { ArithEngine } from '../engines/ArithEngine'
 import { CountEngine } from '../engines/CountEngine'
 import { MatchEngine } from '../engines/MatchEngine'
 import { OrderEngine } from '../engines/OrderEngine'
+import { SpeakEngine } from '../engines/SpeakEngine'
 import { PositionEngine } from '../engines/PositionEngine'
 import { SortEngine } from '../engines/SortEngine'
 import { TraceEngine } from '../engines/TraceEngine'
@@ -54,6 +55,7 @@ export function Session({
             now: Date.now(),
             rng: defaultRng,
             focusSkill,
+            subject: child.settings.subject,
           })
         : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,7 +73,10 @@ export function Session({
   const [celebrate, setCelebrate] = useState(false)
   const [starsThisSession, setStarsThisSession] = useState(0)
 
-  const say = useCallback((text: string, r?: number) => void speak(text, lang, r ?? rate), [lang, rate])
+  /** 用某一种语言读（英文课永远用英文读，其他用孩子设定的语言） */
+  const sayIn = useCallback((text: string, v: Lang, r?: number) => void speak(text, v, r ?? rate), [rate])
+  const voice: Lang = question?.voiceLang ?? lang
+  const say = useCallback((text: string, r?: number) => sayIn(text, voice, r), [sayIn, voice])
 
   // 做到这一题才生成，用最新的难度
   useEffect(() => {
@@ -83,9 +88,9 @@ export function Session({
     recent.current[skill] = [...(recent.current[skill] ?? []), repeatKey(q)].slice(-5)
     setQuestion(q)
     setMood('happy')
-    const t = window.setTimeout(() => say(promptText(q.prompt, lang)), 350)
+    const t = window.setTimeout(() => sayIn(promptText(q.prompt, lang), q.voiceLang ?? lang), 350)
     return () => window.clearTimeout(t)
-  }, [index, plan, lang, say])
+  }, [index, plan, lang, sayIn])
 
   useEffect(() => {
     // 开发模式会先卸载再装一次：装上时要设回 false，不然练习会卡住
@@ -148,7 +153,7 @@ export function Session({
       setMood('cheer')
       setCelebrate(true)
       setStarsThisSession((s) => s + 1)
-      say(praise(lang))
+      say(praise(voice))
       // 马上存进度（中途离开也不会丢）
       updateChild((ch) => ({
         ...ch,
@@ -165,7 +170,7 @@ export function Session({
         else setIndex(index + 1)
       }, 1600)
     },
-    [question, index, plan.length, say, lang, updateChild, finish],
+    [question, index, plan.length, say, voice, updateChild, finish],
   )
 
   if (!child || !question) return <div className="screen session" />
@@ -221,6 +226,7 @@ export function Session({
         {question.engine === 'match' && <MatchEngine q={question} {...engineProps} />}
         {question.engine === 'position' && <PositionEngine q={question} {...engineProps} />}
         {question.engine === 'arith' && <ArithEngine q={question} {...engineProps} />}
+        {question.engine === 'speak' && <SpeakEngine q={question} {...engineProps} />}
       </div>
 
       {celebrate && (

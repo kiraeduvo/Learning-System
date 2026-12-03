@@ -20,8 +20,14 @@ export type SkillId =
   | 'position'
   | 'addition'
   | 'subtraction'
+  | 'engWords'
+  | 'engColors'
+  | 'engNumbers'
 
 export type Difficulty = 1 | 2 | 3
+
+/** 科目：数学、英文 */
+export type Subject = 'math' | 'english'
 
 export type ObjectKind =
   | 'apple'
@@ -81,6 +87,10 @@ export type Prompt =
   | { key: 'subStory'; a: number; b: number; kind: ObjectKind }
   | { key: 'addEquation'; a: number; b: number }
   | { key: 'subEquation'; a: number; b: number }
+  | { key: 'enRepeat'; model: string; word: string }
+  | { key: 'enWhatIs' }
+  | { key: 'enWhatColour' }
+  | { key: 'enHowMany'; kind: ObjectKind }
 
 export interface BaseQuestion {
   skill: SkillId
@@ -88,6 +98,8 @@ export interface BaseQuestion {
   /** 用来避免同一题重复出现 */
   signature: string
   prompt: Prompt
+  /** 题目要用哪一种语言读（英文课永远用英文读）；没有就用孩子设定的语言 */
+  voiceLang?: Lang
 }
 
 export interface CountQuestion extends BaseQuestion {
@@ -132,10 +144,12 @@ export type { OrderItem, OrderQuestion } from './games/order'
 export type { MatchQuestion } from './games/match'
 export type { PositionQuestion } from './games/position'
 export type { ArithQuestion } from './games/arith'
+export type { SpeakQuestion } from './games/english'
 import type { OrderQuestion } from './games/order'
 import type { MatchQuestion } from './games/match'
 import type { PositionQuestion } from './games/position'
 import type { ArithQuestion } from './games/arith'
+import type { SpeakQuestion } from './games/english'
 
 export type Question =
   | CountQuestion
@@ -146,6 +160,7 @@ export type Question =
   | MatchQuestion
   | PositionQuestion
   | ArithQuestion
+  | SpeakQuestion
 
 /** 每一题做完的结果。score：1 = 第一次就对，0.5 = 错一次，0 = 错很多次 */
 export interface QuestionResult {
@@ -185,6 +200,8 @@ export interface ChildSettings {
   speechRate: number
   sound: boolean
   unlockAll: boolean
+  /** 主页现在选的科目 */
+  subject: Subject
 }
 
 export interface RewardGoal {

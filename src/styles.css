@@ -1296,3 +1296,51 @@ textarea {
   align-items: flex-end;
   padding-bottom: 14px;
 }
+
+/* 主页：数学 / 英文 */
+.subject-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.subject-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px 8px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 3px solid transparent;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.subject-tab.on {
+  background: var(--card);
+  border-color: var(--primary);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--line);
+}
+.subject-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 40px;
+  border-radius: 14px;
+  font-size: 20px;
+  color: #fff;
+  background: var(--sky);
+}
+.subject-tab.english .subject-icon {
+  background: var(--good);
+}
+.en-bubble {
+  background: #e2f7e8;
+  color: #2e9e4c;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 16px;
+  font-weight: 600;
+}

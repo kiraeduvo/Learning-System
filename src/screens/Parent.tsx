@@ -7,6 +7,7 @@ import { LANG_LABEL } from '../core/i18n'
 import { isUnlocked, MASTERY_LABEL_ZH, masteryLevel } from '../core/learning'
 import { SKILLS, STRAND_NAMES, type Strand } from '../core/skills'
 import type { ChildProfile, ChildSettings, Lang } from '../core/types'
+import { listen, listenAvailable } from '../services/listen'
 import { openVoiceInstall, speak, voiceStatus, type VoiceStatus } from '../services/speech'
 import { makeBackup, newChild, parseBackup } from '../services/storage'
 import { useStore } from '../state/store'
@@ -200,6 +201,48 @@ function VoiceSection({ lang, rate }: { lang: Lang; rate: number }) {
       <p className="hint">
         没有声音的话：到手机的「设置 → 系统 → 语言和输入法 → 文字转语音（TTS）」，选 Google 语音服务，下载中文 / 马来文 /
         英文的语音资料。手机音量也要打开。
+      </p>
+    </Section>
+  )
+}
+
+/** 英文课要听孩子说话：测试手机的语音识别 */
+function ListenSection() {
+  const [status, setStatus] = useState<string>('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    void listenAvailable().then((s) =>
+      setStatus(
+        s === 'ok'
+          ? '✅ 可以用'
+          : s === 'ask'
+            ? '第一次用会问麦克风权限，请选允许'
+            : s === 'denied'
+              ? '❌ 没有麦克风权限：到手机设置 → 应用 → 学习乐园 → 权限，打开麦克风'
+              : '❌ 这台手机没有语音识别：请安装或更新「Google」app',
+      ),
+    )
+  }, [])
+  const test = async () => {
+    setBusy(true)
+    setStatus('请说一句英文，例如 "It\'s a cat"……')
+    const r = await listen('en-US')
+    setBusy(false)
+    if (r.status === 'heard') setStatus(`听到：${r.matches.slice(0, 3).join(' / ')}`)
+    else if (r.status === 'silent') setStatus('没有听到，再试一次（靠近一点、大声一点）')
+    else if (r.status === 'denied') setStatus('❌ 没有麦克风权限：到手机设置 → 应用 → 学习乐园 → 权限，打开麦克风')
+    else setStatus('❌ 这台手机没有语音识别：请安装或更新「Google」app')
+  }
+  return (
+    <Section title="英文语音识别（看图说英文）">
+      <p>{status || '检查中…'}</p>
+      <div className="row-actions">
+        <button type="button" className="btn" disabled={busy} onClick={() => void test()}>
+          🎤 测试：说一句英文
+        </button>
+      </div>
+      <p className="hint">
+        用手机内建的 Google 语音识别，不用 API key，也不用钱。小孩的发音不一定听得准，所以 app 会比较宽松：说得差不多就算对。
       </p>
     </Section>
   )
@@ -452,6 +495,7 @@ export function Parent({ onBack }: { onBack: () => void }) {
 
         <ProgressSection child={child} />
         <VoiceSection lang={s.lang} rate={s.speechRate} />
+        <ListenSection />
         <BackupSection />
 
         <Section title="关于">

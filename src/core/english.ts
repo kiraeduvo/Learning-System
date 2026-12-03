@@ -1,0 +1,101 @@
+// 英文口语：单词、颜色、数字，还有"听到的话算不算对"
+//
+// 4 岁小孩的发音、手机的语音识别都不完美，所以判断要宽松：
+//   - 听到的几种可能（语音识别会给几个猜测）里，只要有一个说到这个字就算对
+//   - 复数（cats）、常见的听错（three → tree、two → to）也算对
+//   - 4 个字母以上的字，差一个字母也算对（balloon → baloon）
+
+import type { ColorName, ObjectKind } from './types'
+
+export interface EnWord {
+  /** 示范说的字 */
+  word: string
+  /** 听到这些也算对（全部小写） */
+  accept: string[]
+}
+
+/** 东西的英文：单数、复数 */
+export const EN_NOUNS: Record<ObjectKind, { word: string; plural: string; accept: string[] }> = {
+  cat: { word: 'cat', plural: 'cats', accept: ['kitty', 'kitten'] },
+  duck: { word: 'duck', plural: 'ducks', accept: ['ducky'] },
+  fish: { word: 'fish', plural: 'fish', accept: ['fishes'] },
+  apple: { word: 'apple', plural: 'apples', accept: [] },
+  ball: { word: 'ball', plural: 'balls', accept: ['bowl'] },
+  car: { word: 'car', plural: 'cars', accept: ['caw', 'kar'] },
+  star: { word: 'star', plural: 'stars', accept: [] },
+  flower: { word: 'flower', plural: 'flowers', accept: ['flour'] },
+  balloon: { word: 'balloon', plural: 'balloons', accept: [] },
+}
+
+export const EN_COLORS: Record<ColorName, string[]> = {
+  red: ['red', 'read'],
+  blue: ['blue', 'blew'],
+  yellow: ['yellow'],
+  green: ['green'],
+  purple: ['purple'],
+  orange: ['orange'],
+  pink: ['pink'],
+}
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+
+/** 数字：英文字、阿拉伯数字（语音识别常常直接给数字）、常见的听错 */
+const NUMBER_ACCEPT: Record<number, string[]> = {
+  1: ['won'],
+  2: ['to', 'too'],
+  3: ['tree', 'free'],
+  4: ['for', 'fore'],
+  5: [],
+  6: ['sticks'],
+  7: [],
+  8: ['ate'],
+  9: ['nein'],
+  10: ['tin'],
+}
+
+export function nounWord(kind: ObjectKind): EnWord {
+  const n = EN_NOUNS[kind]
+  return { word: n.word, accept: [n.word, n.plural, ...n.accept] }
+}
+
+export function colorWord(color: ColorName): EnWord {
+  return { word: color, accept: EN_COLORS[color] }
+}
+
+export function numberEnWord(n: number): EnWord {
+  return { word: NUMBER_WORDS[n], accept: [NUMBER_WORDS[n], String(n), ...(NUMBER_ACCEPT[n] ?? [])] }
+}
+
+/** 把一句话拆成小写的字（去掉标点） */
+export function speechWords(s: string): string[] {
+  return s
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .split(/\s+/)
+    .map((w) => w.replace(/^'+|'+$/g, ''))
+    .filter(Boolean)
+}
+
+/** 两个字差几个字母（Levenshtein） */
+export function editDistance(a: string, b: string): number {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    }
+  }
+  return dp[a.length][b.length]
+}
+
+/** 语音识别给的几个猜测里，有没有说到这个字 */
+export function heardWord(alternatives: readonly string[], accept: readonly string[]): boolean {
+  for (const alt of alternatives) {
+    for (const w of speechWords(alt)) {
+      if (accept.includes(w)) return true
+      if (w.length >= 4 && accept.some((a) => a.length >= 4 && editDistance(w, a) <= 1)) return true
+    }
+  }
+  return false
+}

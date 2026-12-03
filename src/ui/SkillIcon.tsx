@@ -118,6 +118,35 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
           {skill.icon === 'addition' ? '1+2' : '3−1'}
         </span>
       )
+    case 'engWords':
+      return (
+        <span className="skill-icon column">
+          <ItemArt item={{ kind: 'cat' }} size={s * 0.42} />
+          <span className="en-bubble">cat</span>
+        </span>
+      )
+    case 'engColors':
+      return (
+        <span className="skill-icon column">
+          <span className="icon-row">
+            {(['red', 'blue', 'yellow'] as const).map((c) => (
+              <ItemArt key={c} item={{ kind: 'balloon', color: c }} size={s * 0.26} />
+            ))}
+          </span>
+          <span className="en-bubble">red</span>
+        </span>
+      )
+    case 'engNumbers':
+      return (
+        <span className="skill-icon column">
+          <span className="icon-row">
+            {[0, 1, 2].map((i) => (
+              <ItemArt key={i} item={{ kind: 'star' }} size={s * 0.24} />
+            ))}
+          </span>
+          <span className="en-bubble">three</span>
+        </span>
+      )
     case 'matchNumber':
       return (
         <span className="skill-icon column">

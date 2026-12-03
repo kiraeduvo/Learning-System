@@ -1,0 +1,147 @@
+/* 看图说英文 */
+
+.speak-engine {
+  justify-content: space-evenly;
+}
+
+.speak-picture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border-radius: 28px;
+  padding: 16px 20px;
+  box-shadow: 0 6px 0 var(--line);
+  transition: box-shadow 0.2s;
+}
+.speak-picture.right {
+  box-shadow:
+    0 0 0 6px var(--good),
+    0 6px 0 var(--line);
+}
+
+.speak-grid {
+  display: grid;
+  justify-content: center;
+}
+
+.speak-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.speak-word {
+  font-weight: 600;
+  color: var(--sky);
+  letter-spacing: 0.02em;
+  animation: pop 0.45s;
+}
+
+.speak-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.speak-listen,
+.speak-next,
+.speak-next-space {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  flex: none;
+}
+.speak-listen,
+.speak-next {
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--line);
+  font-size: 34px;
+}
+.speak-next {
+  color: var(--good);
+  font-size: 30px;
+  animation: pop 0.4s;
+}
+.speak-listen:disabled {
+  opacity: 0.4;
+}
+
+.speak-mic {
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 0 var(--primary-dark);
+  /* 发光的圈圈（不放大缩小，按钮的位置不会动） */
+  animation: micGlow 1.8s ease-in-out infinite;
+  flex: none;
+}
+.speak-mic:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 var(--primary-dark);
+}
+/* 正在听：红色、一圈一圈的声波 */
+.speak-mic.listening {
+  background: var(--bad);
+  box-shadow:
+    0 0 0 0 rgba(242, 84, 91, 0.5),
+    0 8px 0 #c93c43;
+  animation: listening 1s ease-out infinite;
+}
+.speak-mic.correct,
+.speak-mic:disabled {
+  background: var(--good);
+  box-shadow: 0 8px 0 #2e9e4c;
+  animation: none;
+}
+
+.speak-heard {
+  color: var(--ink-soft);
+  font-size: 18px;
+  min-height: 24px;
+}
+
+.speak-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 18px;
+  max-width: 420px;
+}
+.speak-unavailable p {
+  margin: 0;
+}
+
+@keyframes listening {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(242, 84, 91, 0.55),
+      0 8px 0 #c93c43;
+  }
+  100% {
+    box-shadow:
+      0 0 0 26px rgba(242, 84, 91, 0),
+      0 8px 0 #c93c43;
+  }
+}
+
+@keyframes micGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(255, 122, 69, 0.45),
+      0 8px 0 var(--primary-dark);
+  }
+  50% {
+    box-shadow:
+      0 0 0 14px rgba(255, 122, 69, 0.12),
+      0 8px 0 var(--primary-dark);
+  }
+}

@@ -4,9 +4,9 @@
 //   Pranombor（数前概念）、Konsep Nombor（数的概念）、Bentuk dan Ruang（形状与空间）
 // 注意：建议年龄是大概的，官方 Standard Pembelajaran 编号还没有对照官方 DSKP 文件，之后补上。
 
-import type { SkillId } from './types'
+import type { SkillId, Subject } from './types'
 
-export type Strand = 'pranombor' | 'konsepNombor' | 'operasiNombor' | 'bentukRuang'
+export type Strand = 'pranombor' | 'konsepNombor' | 'operasiNombor' | 'bentukRuang' | 'english'
 
 export interface SkillDef {
   id: SkillId
@@ -34,8 +34,13 @@ export interface SkillDef {
     | 'position'
     | 'addition'
     | 'subtraction'
+    | 'engWords'
+    | 'engColors'
+    | 'engNumbers'
   /** 每次练习最多出几题（比较花时间的题型） */
   maxPerSession?: number
+  /** 科目（没写是数学） */
+  subject?: Subject
 }
 
 export const STRAND_NAMES: Record<Strand, { zh: string; ms: string }> = {
@@ -43,6 +48,7 @@ export const STRAND_NAMES: Record<Strand, { zh: string; ms: string }> = {
   konsepNombor: { zh: '数的概念', ms: 'Konsep Nombor' },
   operasiNombor: { zh: '加减法', ms: 'Operasi Nombor' },
   bentukRuang: { zh: '形状与空间', ms: 'Bentuk dan Ruang' },
+  english: { zh: '英文口语', ms: 'Bahasa Inggeris' },
 }
 
 export const SKILLS: SkillDef[] = [
@@ -132,7 +138,40 @@ export const SKILLS: SkillDef[] = [
     icon: 'trace',
     maxPerSession: 2,
   },
+  // 英文口语（看图说英文）
+  {
+    id: 'engWords',
+    strand: 'english',
+    age: 4,
+    prerequisites: [],
+    nameZh: '英文：说出东西',
+    icon: 'engWords',
+    subject: 'english',
+  },
+  {
+    id: 'engColors',
+    strand: 'english',
+    age: 4,
+    prerequisites: ['engWords'],
+    nameZh: '英文：颜色',
+    icon: 'engColors',
+    subject: 'english',
+  },
+  {
+    id: 'engNumbers',
+    strand: 'english',
+    age: 4,
+    prerequisites: ['engWords'],
+    nameZh: '英文：数字',
+    icon: 'engNumbers',
+    subject: 'english',
+  },
 ]
+
+/** 这个技能是哪一科 */
+export function skillSubject(def: SkillDef): Subject {
+  return def.subject ?? 'math'
+}
 
 export const SKILL_BY_ID: Record<SkillId, SkillDef> = Object.fromEntries(SKILLS.map((s) => [s.id, s])) as Record<
   SkillId,
