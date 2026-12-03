@@ -4,16 +4,25 @@
 // 难度 2：回答问题（What's this? / What colour is it? / How many apples?），常见的字
 // 难度 3：回答问题，全部的字（数字到 10）
 // 题目永远用英文读（voiceLang: 'en'）。
+// 英文主题（动物、食物……）的题目在 englishTopics.ts，也用这个题型，多一种"听了以后点图"（choose）。
 
 import { pick, randInt, type Rng } from '../rng'
-import { colorWord, EN_NOUNS, nounWord, numberEnWord } from '../english'
+import { colorWord, EN_NOUNS, nounWord, numberEnWord, type EnArticle } from '../english'
 import type { BaseQuestion, ColorName, Difficulty, Item, ObjectKind } from '../types'
 import { OBJECTS } from './common'
 
+/** 听了以后点图：一张图 */
+export interface SpeakChoice {
+  word: string
+  emoji: string
+  /** 点错的时候说那一张是什么：That's a cat / That's milk */
+  article: EnArticle
+}
+
 export interface SpeakQuestion extends BaseQuestion {
   engine: 'speak'
-  /** repeat：跟着说；answer：回答问题 */
-  mode: 'repeat' | 'answer'
+  /** choose：听了以后点图（不用麦克风）；repeat：跟着说；answer：回答问题 */
+  mode: 'choose' | 'repeat' | 'answer'
   /** 画面上的东西 */
   item: Item
   /** 有的话用 emoji 当图（取代 item） */
@@ -26,6 +35,8 @@ export interface SpeakQuestion extends BaseQuestion {
   model: string
   /** 听到这些就算对 */
   accept: string[]
+  /** choose：几张图（不重复，一定有 word 那一张） */
+  choices?: SpeakChoice[]
 }
 
 /** 简单、常见、发音清楚的东西先学 */
