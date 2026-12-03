@@ -1,13 +1,20 @@
-// 题型：看图说英文。按大大的麦克风，说出图里的东西 / 颜色 / 数字。
+// 题型：看图说英文。
 //
-// 说对了：小熊用英文说一遍完整的句子（It's a cat!），然后庆祝。
-// 没听到、说得不对：再示范一次（Listen: cat. Your turn!），不算失败，可以一直试。
-// 试了两次：图下面出现那个字，也出现"下一题"按钮（不会卡住）。
-// 手机不能听（没有语音识别 / 没给麦克风权限）：告诉孩子请大人帮忙，也可以按"我说了"继续。
+// choose（英文主题的难度 1）：三张大图，听了以后点对的那一张（Where is the dog?），不用麦克风。
+//   点对：叮一声，小熊说一次完整的句子（It's a dog!），停一下再庆祝。
+//   点错：摇一摇，用英文说那一张是什么、再问一次（That's a cat. Where is the dog?），那张图下面出现它的名字。
+//   错两次：对的那一张轻轻发亮。
+// repeat / answer：按大大的麦克风，说出图里的东西 / 颜色 / 数字。
+//   说对了：小熊用英文说一遍完整的句子（It's a cat!），然后庆祝。
+//   没听到、说得不对：再示范一次（Listen: cat. Your turn!），不算失败，可以一直试。
+//   试了两次：图下面出现那个字，也出现"下一题"按钮（不会卡住）。
+//   手机不能听（没有语音识别 / 没给麦克风权限）：告诉孩子请大人帮忙，也可以按"我说了"继续。
+// 👂 按钮：再听一次（choose 再问一次，其他的再示范一次）。
 
-import { useEffect, useRef, useState } from 'react'
-import { heardWord } from '../core/english'
-import { enTryAgain, ui } from '../core/i18n'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { heardWord, thatIs } from '../core/english'
+import { enTryAgain, promptText, ui } from '../core/i18n'
+import type { SpeakChoice } from '../core/games/english'
 import type { SpeakQuestion } from '../core/types'
 import { listen, stopListening } from '../services/listen'
 import { speak, stopSpeaking } from '../services/speech'
@@ -19,8 +26,192 @@ import './speak.css'
 
 type Phase = 'idle' | 'listening' | 'correct' | 'unavailable'
 
-/** 说对了以后等小熊说完完整的句子，再庆祝 */
+/** 说对了（点对了）以后等小熊说完完整的句子（It's an elephant!），再庆祝 */
 const SOLVE_DELAY = 1600
+/** 麦克风最小多大（小手指要按得到） */
+const MIC_MIN = 72
+
+/** 图里有耳朵的时候，👂 按钮换成 🔊（不然孩子会以为按钮就是耳朵） */
+const EAR = '👂'
+const listenIcon = (emojis: (string | undefined)[]) => (emojis.includes(EAR) ? '🔊' : EAR)
+
+// ---------- 听了以后点图：排版（纯计算，方便测试） ----------
+
+export const CHOOSE_SPACING = {
+  /** 图卡之间、图卡和 👂 按钮之间 */
+  gap: 16,
+  /** 👂 按钮 */
+  listen: 72,
+  /** 图卡下面的阴影 */
+  shadow: 8,
+}
+/** 图卡最大（大平板上不要大得夸张）、最小（小手指要按得到） */
+export const CHOICE_MAX = 260
+export const CHOICE_MIN = 96
+
+export interface ChooseLayout {
+  /** 图卡排一横排还是一直行 */
+  dir: 'row' | 'column'
+  /** 👂 按钮放在图卡下面还是旁边 */
+  listen: 'below' | 'side'
+  /** 图卡的边长 */
+  card: number
+}
+
+/** 选图卡可以最大的排法：直的手机排一直行，平板排一横排，横的手机 👂 放旁边 */
+export function layoutChoose(boxW: number, boxH: number, n: number): ChooseLayout {
+  const { gap, listen: L, shadow } = CHOOSE_SPACING
+  let best: ChooseLayout | null = null
+  let bestScore = -1
+  for (const dir of ['row', 'column'] as const) {
+    for (const listen of ['below', 'side'] as const) {
+      const cols = dir === 'row' ? n : 1
+      const rows = dir === 'row' ? 1 : n
+      const w = boxW - (listen === 'side' ? L + gap : 0)
+      const h = boxH - (listen === 'below' ? L + gap : 0)
+      const card = Math.floor(
+        Math.min((w - gap * (cols - 1)) / cols, (h - gap * (rows - 1) - shadow) / rows, CHOICE_MAX),
+      )
+      // 👂 放下面、图卡排一横排比较整齐，差不多大的时候用这种
+      const score = card * (listen === 'below' ? 1.25 : 1) * (dir === 'row' ? 1.1 : 1)
+      if (score > bestScore) {
+        best = { dir, listen, card }
+        bestScore = score
+      }
+    }
+  }
+  return { ...best!, card: Math.max(CHOICE_MIN, best!.card) }
+}
+
+/** 量出实际可以用的大小（扣掉上面的按钮、题目、手机的安全区），画之前就量好 */
+function useBoxSize(ref: RefObject<HTMLElement | null>): { w: number; h: number } {
+  const [box, setBox] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      const size = { w: el.clientWidth, h: el.clientHeight }
+      setBox((b) => (b.w === size.w && b.h === size.h ? b : size))
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
+  return box
+}
+
+function ChooseGame({ q, say, onSolved }: EngineProps<SpeakQuestion>) {
+  const { w, h } = useViewport()
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const box = useBoxSize(rootRef)
+  const choices = q.choices ?? []
+  /** 点错过的图（每一张只算一次错；再点一次还是会说它是什么） */
+  const [tried, setTried] = useState<string[]>([])
+  const [shake, setShake] = useState<{ word: string; n: number } | null>(null)
+  const [solved, setSolved] = useState(false)
+  const solvedRef = useRef(false)
+  const triedRef = useRef<string[]>([])
+  const shakeTimer = useRef<number | undefined>(undefined)
+  const solveTimer = useRef<number | undefined>(undefined)
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(shakeTimer.current)
+      window.clearTimeout(solveTimer.current)
+    },
+    [],
+  )
+
+  const question = promptText(q.prompt, 'en')
+
+  const tap = (c: SpeakChoice) => {
+    if (solvedRef.current) return
+    if (c.word === q.word) {
+      solvedRef.current = true
+      setSolved(true)
+      sfx.drop()
+      say(`${q.model}!`)
+      const mistakes = triedRef.current.length
+      solveTimer.current = window.setTimeout(() => onSolved(scoreFor(mistakes)), SOLVE_DELAY)
+      return
+    }
+    if (!triedRef.current.includes(c.word)) {
+      triedRef.current = [...triedRef.current, c.word]
+      setTried(triedRef.current)
+    }
+    setShake((s) => ({ word: c.word, n: (s?.n ?? 0) + 1 }))
+    window.clearTimeout(shakeTimer.current)
+    shakeTimer.current = window.setTimeout(() => setShake(null), 500)
+    sfx.wrong()
+    // 说那一张是什么，再问一次：That's a cat. Where is the dog?
+    say(`${thatIs(c.word, c.article)}. ${question}`)
+  }
+
+  // 还没量到之前（第一次画）先用画面大小估计
+  const layout = layoutChoose(box.w || w - 32, box.h || Math.max(240, h - 200), choices.length)
+  const { card } = layout
+  const hint = tried.length >= 2 && !solved
+  const label = Math.round(Math.max(18, Math.min(32, card * 0.13)))
+
+  return (
+    <div
+      ref={rootRef}
+      className={`engine speak-engine choose listen-${layout.listen}`}
+      data-answer={q.word}
+      data-mode={q.mode}
+      data-mistakes={tried.length}
+    >
+      <div className={`speak-choices ${layout.dir}`} style={{ gap: CHOOSE_SPACING.gap }}>
+        {choices.map((c, i) => {
+          const right = c.word === q.word
+          const classes = [
+            'speak-choice',
+            tried.includes(c.word) ? 'tried' : '',
+            shake?.word === c.word ? (shake.n % 2 ? 'shake-a' : 'shake-b') : '',
+            solved && right ? 'right' : '',
+            hint && right ? 'hint' : '',
+          ]
+          const showLabel = (solved && right) || tried.includes(c.word)
+          // 外面一层负责一张一张跳出来，按钮自己负责摇一摇、发亮（动画分开，摇完不会再跳一次）
+          return (
+            <span key={c.word} className="speak-choice-slot" style={{ '--i': i } as CSSProperties}>
+              <button
+                type="button"
+                className={classes.filter(Boolean).join(' ')}
+                style={{ width: card, height: card }}
+                onClick={() => tap(c)}
+                data-word={c.word}
+                data-correct={right ? 'true' : undefined}
+                aria-label={c.word}
+              >
+                <span className="speak-emoji" style={{ fontSize: Math.round(card * 0.56) }} aria-hidden="true">
+                  {c.emoji}
+                </span>
+                {showLabel && (
+                  <span className="speak-choice-word" style={{ fontSize: label }}>
+                    {c.word}
+                  </span>
+                )}
+              </button>
+            </span>
+          )
+        })}
+      </div>
+      <button
+        type="button"
+        className="speak-listen"
+        onClick={() => say(question)}
+        aria-label="listen"
+        data-listen
+        disabled={solved}
+      >
+        {listenIcon(choices.map((c) => c.emoji))}
+      </button>
+    </div>
+  )
+}
 
 function MicIcon({ size }: { size: number }) {
   return (
@@ -32,7 +223,7 @@ function MicIcon({ size }: { size: number }) {
   )
 }
 
-export function SpeakEngine({ q, lang, say, onSolved }: EngineProps<SpeakQuestion>) {
+function TalkGame({ q, lang, say, onSolved }: EngineProps<SpeakQuestion>) {
   const { w, h } = useViewport()
   const [phase, setPhase] = useState<Phase>('idle')
   const [tries, setTries] = useState(0)
@@ -89,12 +280,12 @@ export function SpeakEngine({ q, lang, say, onSolved }: EngineProps<SpeakQuestio
   const rows = Math.ceil(n / cols)
   const pictureMax = Math.min(w * 0.78, h * 0.36, 420)
   const cell = Math.floor(Math.min(pictureMax / cols, pictureMax / rows, n === 1 ? 260 : 140))
-  const mic = Math.round(Math.min(w * 0.3, h * 0.15, 128))
+  const mic = Math.round(Math.max(MIC_MIN, Math.min(w * 0.3, h * 0.15, 128)))
   const showWord = phase === 'correct' || tries >= 2
   const canSkip = tries >= 2 && phase !== 'correct'
 
   return (
-    <div className="engine speak-engine" data-answer={q.word} data-phase={phase}>
+    <div className="engine speak-engine" data-answer={q.word} data-mode={q.mode} data-phase={phase}>
       <div className={`speak-picture ${phase === 'correct' ? 'right' : ''}`}>
         <span className="speak-grid" style={{ gridTemplateColumns: `repeat(${cols}, ${cell}px)` }}>
           {Array.from({ length: n }, (_, i) => (
@@ -110,7 +301,7 @@ export function SpeakEngine({ q, lang, say, onSolved }: EngineProps<SpeakQuestio
           ))}
         </span>
         {showWord && (
-          <span className="speak-word" style={{ fontSize: Math.max(28, Math.min(56, w * 0.11)) }}>
+          <span className="speak-word" style={{ fontSize: Math.max(28, Math.min(56, w * 0.11, h * 0.07)) }}>
             {q.word}
           </span>
         )}
@@ -138,9 +329,10 @@ export function SpeakEngine({ q, lang, say, onSolved }: EngineProps<SpeakQuestio
             className="speak-listen"
             onClick={() => say(`${q.model}.`)}
             aria-label="listen"
+            data-listen
             disabled={phase === 'listening' || phase === 'correct'}
           >
-            👂
+            {listenIcon([q.emoji])}
           </button>
           <button
             type="button"
@@ -174,4 +366,8 @@ export function SpeakEngine({ q, lang, say, onSolved }: EngineProps<SpeakQuestio
       {heard && phase !== 'correct' && <span className="speak-heard">“{heard}”</span>}
     </div>
   )
+}
+
+export function SpeakEngine(props: EngineProps<SpeakQuestion>) {
+  return props.q.mode === 'choose' ? <ChooseGame {...props} /> : <TalkGame {...props} />
 }

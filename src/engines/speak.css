@@ -1,7 +1,24 @@
 /* 看图说英文 */
 
 .speak-engine {
+  position: relative;
   justify-content: space-evenly;
+}
+
+/* 横的手机（很矮）：麦克风那一排放在图的右边，听到的字放在最下面 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .speak-engine:not(.choose) {
+    flex-direction: row;
+    justify-content: center;
+    gap: 32px;
+  }
+  .speak-engine:not(.choose) .speak-heard {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    text-align: center;
+  }
 }
 
 .speak-picture {
@@ -149,4 +166,161 @@
 .speak-emoji {
   line-height: 1;
   font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+
+/* ---------- 听了以后点图（choose） ---------- */
+
+/* 图卡和 👂 按钮靠在一起（间距跟 CHOOSE_SPACING.gap 一样），放在中间 */
+.speak-engine.choose {
+  justify-content: center;
+  gap: 16px;
+}
+/* 横的手机：👂 放在图卡旁边 */
+.speak-engine.choose.listen-side {
+  flex-direction: row;
+}
+
+.speak-choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.speak-choices.column {
+  flex-direction: column;
+}
+
+/* 一张一张跳出来（外面这一层只做这个，不然摇完以后会再跳一次） */
+.speak-choice-slot {
+  display: block;
+  flex: none;
+  animation: speak-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+.speak-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border-radius: 28px;
+  box-shadow: 0 6px 0 var(--line);
+  transition: background-color 0.2s;
+}
+.speak-choice:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--line);
+}
+.speak-choice .speak-emoji {
+  pointer-events: none;
+  /* 下面留一点位置给名字 */
+  margin-bottom: 9%;
+  transition: opacity 0.2s;
+}
+/* 点错过的：淡一点，下面出现它的名字（再点还会说一次它是什么） */
+.speak-choice.tried {
+  background: #f7efe4;
+}
+.speak-choice.tried .speak-emoji {
+  opacity: 0.55;
+}
+.speak-choice.shake-a {
+  animation: speak-shake-a 0.45s;
+}
+.speak-choice.shake-b {
+  animation: speak-shake-b 0.45s;
+}
+/* 点对了：绿色的圈，跳一下 */
+.speak-choice.right {
+  background: #e6f8ea;
+  box-shadow:
+    0 0 0 6px var(--good),
+    0 6px 0 var(--line);
+  animation: pop 0.5s;
+}
+/* 错两次以后：对的那一张轻轻发亮（只改阴影和底色，不改大小位置） */
+.speak-choice.hint {
+  animation: speak-hint 1.2s ease-in-out infinite;
+}
+
+.speak-choice-word {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 6%;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: pop 0.35s;
+}
+.speak-choice.right .speak-choice-word {
+  color: #2e9e4c;
+}
+
+@keyframes speak-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes speak-hint {
+  0%,
+  100% {
+    background-color: #fff;
+    box-shadow:
+      0 0 0 4px rgba(61, 187, 99, 0.7),
+      0 0 0 4px rgba(61, 187, 99, 0.3),
+      0 6px 0 var(--line);
+  }
+  50% {
+    background-color: #ecfaef;
+    box-shadow:
+      0 0 0 4px rgba(61, 187, 99, 0.9),
+      0 0 0 16px rgba(61, 187, 99, 0.18),
+      0 6px 0 var(--line);
+  }
+}
+/* 两个一样的摇一摇轮流用：连续点错同一张也会重新摇 */
+@keyframes speak-shake-a {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-10px);
+  }
+  40% {
+    transform: translateX(10px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes speak-shake-b {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-10px);
+  }
+  40% {
+    transform: translateX(10px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
 }

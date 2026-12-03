@@ -4,14 +4,33 @@
 //   - 听到的几种可能（语音识别会给几个猜测）里，只要有一个说到这个字就算对
 //   - 复数（cats）、常见的听错（three → tree、two → to）也算对
 //   - 4 个字母以上的字，差一个字母也算对（balloon → baloon）
+//   - 两个字的（ice cream、teddy bear）：连着说、黏成一个字（icecream）、被拆开（pine apple）都算对
 
 import type { ColorName, ObjectKind } from './types'
 
 export interface EnWord {
   /** 示范说的字 */
   word: string
-  /** 听到这些也算对（全部小写） */
+  /** 听到这些也算对（全部小写；两个字的中间一个空格） */
   accept: string[]
+}
+
+/** 冠词：a dog、an egg、the sun；不可数的东西不用（milk、rice） */
+export type EnArticle = 'a' | 'an' | 'the' | ''
+
+/** 加上冠词：a dog / an egg / the sun / milk */
+export function withArticle(word: string, article: EnArticle): string {
+  return article ? `${article} ${word}` : word
+}
+
+/** 示范的句子：It's a dog / It's an egg / It's the sun / It's milk */
+export function itIs(word: string, article: EnArticle): string {
+  return `It's ${withArticle(word, article)}`
+}
+
+/** 点错图的时候说那一张是什么：That's a cat / That's milk */
+export function thatIs(word: string, article: EnArticle): string {
+  return `That's ${withArticle(word, article)}`
 }
 
 /** 东西的英文：单数、复数 */
@@ -89,12 +108,23 @@ export function editDistance(a: string, b: string): number {
   return dp[a.length][b.length]
 }
 
+/** 两个字的说法最多几个字连在一起看（ice cream、fire engine） */
+const MAX_PHRASE = 3
+
 /** 语音识别给的几个猜测里，有没有说到这个字 */
 export function heardWord(alternatives: readonly string[], accept: readonly string[]): boolean {
   for (const alt of alternatives) {
-    for (const w of speechWords(alt)) {
+    const words = speechWords(alt)
+    for (const w of words) {
       if (accept.includes(w)) return true
       if (w.length >= 4 && accept.some((a) => a.length >= 4 && editDistance(w, a) <= 1)) return true
+    }
+    // 连着的两三个字：ice cream（清单里有空格的说法），或拆开的 pine apple → pineapple
+    for (let i = 0; i < words.length; i++) {
+      for (let n = 2; n <= MAX_PHRASE && i + n <= words.length; n++) {
+        const part = words.slice(i, i + n)
+        if (accept.includes(part.join(' ')) || accept.includes(part.join(''))) return true
+      }
     }
   }
   return false
