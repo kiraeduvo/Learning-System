@@ -20,7 +20,8 @@ import { TraceEngine } from '../engines/TraceEngine'
 import { speak, stopSpeaking } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
-import { Mascot, StarIcon, type Mood } from '../ui/art'
+import { StarIcon, type Mood } from '../ui/art'
+import { Buddy } from '../ui/Buddy'
 
 export interface SessionSummary {
   stars: number
@@ -209,7 +210,7 @@ export function Session({
 
       <div className="prompt-row">
         <span className="mascot-small">
-          <Mascot size={64} mood={mood} />
+          <Buddy character={child.avatar} outfit={child.outfit} size={64} mood={mood} />
         </span>
         <button type="button" className="prompt-bubble" onClick={() => say(promptText(question.prompt, lang))}>
           <span className="speaker">🔊</span>

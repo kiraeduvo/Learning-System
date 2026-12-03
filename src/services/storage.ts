@@ -1,7 +1,7 @@
 // 存档：全部存在手机里（不需要上网）。也可以导出/还原备份。
 
 import { Preferences } from '@capacitor/preferences'
-import type { AppData, AvatarId, ChildProfile, ChildSettings, Lang } from '../core/types'
+import type { AppData, AvatarId, ChildProfile, ChildSettings, Lang, Outfit } from '../core/types'
 
 const KEY = 'learning-system-data-v1'
 const BACKUP_TAG = 'learning-system-backup'
@@ -16,6 +16,14 @@ export const DEFAULT_SETTINGS: ChildSettings = {
   subject: 'math',
 }
 
+export const NO_OUTFIT: Outfit = { hat: null, glasses: null, neck: null }
+
+function normalizeOutfit(raw: unknown): Outfit {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof Outfit, unknown>>
+  const slot = (v: unknown) => (typeof v === 'string' && v.length > 0 && v.length < 40 ? v : null)
+  return { hat: slot(o.hat), glasses: slot(o.glasses), neck: slot(o.neck) }
+}
+
 export function emptyData(): AppData {
   return { version: 1, activeChildId: null, children: [] }
 }
@@ -26,6 +34,7 @@ export function newChild(name: string, birthYear: number, avatar: AvatarId, lang
     name,
     birthYear,
     avatar,
+    outfit: { ...NO_OUTFIT },
     settings: { ...DEFAULT_SETTINGS, lang },
     reward: null,
     stars: 0,
@@ -49,6 +58,7 @@ function normalizeChild(raw: unknown): ChildProfile | null {
     name: c.name,
     birthYear: typeof c.birthYear === 'number' ? c.birthYear : new Date().getFullYear() - 4,
     avatar: AVATARS.includes(c.avatar as AvatarId) ? (c.avatar as AvatarId) : 'bear',
+    outfit: normalizeOutfit(c.outfit),
     settings: {
       ...DEFAULT_SETTINGS,
       ...s,

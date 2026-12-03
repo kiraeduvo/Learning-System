@@ -9,6 +9,7 @@ import { Reward } from './screens/Reward'
 import { Session, type SessionSummary } from './screens/Session'
 import { Setup } from './screens/Setup'
 import { Stickers } from './screens/Stickers'
+import { Wardrobe } from './screens/Wardrobe'
 import { stopSpeaking } from './services/speech'
 import { useStore } from './state/store'
 
@@ -17,6 +18,7 @@ type Screen =
   | { name: 'session'; focusSkill?: SkillId; run: number }
   | { name: 'reward'; summary: SessionSummary }
   | { name: 'stickers' }
+  | { name: 'wardrobe' }
   | { name: 'parent' }
   | { name: 'pick' }
 
@@ -67,6 +69,8 @@ export default function App() {
           onHome={home}
         />
       )
+    case 'wardrobe':
+      return <Wardrobe onBack={home} />
     case 'stickers':
       return <Stickers onBack={home} />
     case 'parent':
@@ -76,6 +80,7 @@ export default function App() {
         <Home
           onPlay={startSession}
           onStickers={() => setScreen({ name: 'stickers' })}
+          onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}
           onPickChild={() => setScreen({ name: 'pick' })}
         />

@@ -23,6 +23,11 @@ export type SkillId =
   | 'engWords'
   | 'engColors'
   | 'engNumbers'
+  | 'engAnimals'
+  | 'engFood'
+  | 'engBody'
+  | 'engThings'
+  | 'engNature'
 
 export type Difficulty = 1 | 2 | 3
 
@@ -91,6 +96,7 @@ export type Prompt =
   | { key: 'enWhatIs' }
   | { key: 'enWhatColour' }
   | { key: 'enHowMany'; kind: ObjectKind }
+  | { key: 'enFind'; word: string }
 
 export interface BaseQuestion {
   skill: SkillId
@@ -213,11 +219,21 @@ export interface RewardGoal {
 
 export type AvatarId = 'bear' | 'bunny' | 'chick' | 'cat'
 
+/** 主角的装扮：每个位置放一件（物品的 id），null = 没有 */
+export interface Outfit {
+  hat: string | null
+  glasses: string | null
+  neck: string | null
+}
+
 export interface ChildProfile {
   id: string
   name: string
   birthYear: number
+  /** 主角（也是头像） */
   avatar: AvatarId
+  /** 主角的装扮 */
+  outfit: Outfit
   settings: ChildSettings
   reward: RewardGoal | null
   stars: number

@@ -9,7 +9,8 @@ import type { ChildProfile, SkillId, Subject } from '../core/types'
 import { speak } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
-import { Avatar, Mascot, StarIcon } from '../ui/art'
+import { Avatar, StarIcon } from '../ui/art'
+import { Buddy } from '../ui/Buddy'
 import { useViewport } from '../ui/hooks'
 import { SkillIcon } from '../ui/SkillIcon'
 import { ParentGate } from './ParentGate'
@@ -29,11 +30,13 @@ export function limitReached(child: ChildProfile): boolean {
 export function Home({
   onPlay,
   onStickers,
+  onWardrobe,
   onParent,
   onPickChild,
 }: {
   onPlay: (focusSkill?: SkillId) => void
   onStickers: () => void
+  onWardrobe: () => void
   onParent: () => void
   onPickChild: () => void
 }) {
@@ -108,7 +111,7 @@ export function Home({
             }}
             aria-label="mascot"
           >
-            <Mascot size={Math.min(h * 0.22, w * 0.34, 190)} mood="happy" />
+            <Buddy character={child.avatar} outfit={child.outfit} size={Math.min(h * 0.22, w * 0.34, 190)} mood="happy" />
           </button>
           <button type="button" className={`play-btn ${done ? 'disabled' : ''}`} onClick={() => play()}>
             <span className="play-tri">▶</span>
@@ -158,6 +161,21 @@ export function Home({
                 <SkillIcon skill={s} size={tile} />
               </button>
             ))}
+            <button
+              type="button"
+              className="game-tile wardrobe-tile"
+              style={{ width: tile, height: tile }}
+              onClick={() => {
+                sfx.tap()
+                onWardrobe()
+              }}
+              data-wardrobe
+            >
+              <span className="sticker-tile-icon" style={{ fontSize: tile * 0.4 }}>
+                👗
+              </span>
+              <span className="tile-label">{ui('dressUp', lang)}</span>
+            </button>
             <button
               type="button"
               className="game-tile sticker-tile"

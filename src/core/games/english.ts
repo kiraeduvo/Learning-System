@@ -16,6 +16,8 @@ export interface SpeakQuestion extends BaseQuestion {
   mode: 'repeat' | 'answer'
   /** 画面上的东西 */
   item: Item
+  /** 有的话用 emoji 当图（取代 item） */
+  emoji?: string
   /** 画几个（数字题是几个，其他是 1） */
   count: number
   /** 要说的字（示范用） */

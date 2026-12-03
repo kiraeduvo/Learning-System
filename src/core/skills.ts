@@ -37,6 +37,11 @@ export interface SkillDef {
     | 'engWords'
     | 'engColors'
     | 'engNumbers'
+    | 'engAnimals'
+    | 'engFood'
+    | 'engBody'
+    | 'engThings'
+    | 'engNature'
   /** 每次练习最多出几题（比较花时间的题型） */
   maxPerSession?: number
   /** 科目（没写是数学） */
@@ -166,6 +171,12 @@ export const SKILLS: SkillDef[] = [
     icon: 'engNumbers',
     subject: 'english',
   },
+  // 英文主题（更多单字，用 emoji 当图）
+  { id: 'engAnimals', strand: 'english', age: 4, prerequisites: [], nameZh: '英文：动物', icon: 'engAnimals', subject: 'english' },
+  { id: 'engFood', strand: 'english', age: 4, prerequisites: ['engAnimals'], nameZh: '英文：水果和食物', icon: 'engFood', subject: 'english' },
+  { id: 'engBody', strand: 'english', age: 4, prerequisites: ['engAnimals'], nameZh: '英文：身体', icon: 'engBody', subject: 'english' },
+  { id: 'engThings', strand: 'english', age: 4, prerequisites: ['engFood'], nameZh: '英文：日常东西', icon: 'engThings', subject: 'english' },
+  { id: 'engNature', strand: 'english', age: 4, prerequisites: ['engThings'], nameZh: '英文：大自然和交通', icon: 'engNature', subject: 'english' },
 ]
 
 /** 这个技能是哪一科 */

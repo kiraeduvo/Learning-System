@@ -213,6 +213,8 @@ export function promptText(p: Prompt, lang: Lang): string {
       return "What's this?"
     case 'enWhatColour':
       return 'What colour is it?'
+    case 'enFind':
+      return `Where is the ${p.word}?`
     case 'enHowMany':
       return `How many ${OBJECT_WORDS[p.kind].en[1]}?`
     case 'matchNumbers':
@@ -254,6 +256,7 @@ type UiKey =
   | 'subjectMath'
   | 'subjectEnglish'
   | 'micNotWorking'
+  | 'dressUp'
 
 const UI: Record<UiKey, Record<Lang, string>> = {
   tryAgain: { zh: '再试一次', ms: 'Cuba lagi', en: 'Try again' },
@@ -284,6 +287,7 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   stickerBook: { zh: '我的贴纸册', ms: 'Buku pelekat saya', en: 'My sticker book' },
   locked: { zh: '先玩其他游戏，这个很快就开放', ms: 'Main permainan lain dulu', en: 'Play the other games first' },
   subjectMath: { zh: '数学', ms: 'Matematik', en: 'Maths' },
+  dressUp: { zh: '换装', ms: 'Tukar baju', en: 'Dress up' },
   subjectEnglish: { zh: '英文', ms: 'Bahasa Inggeris', en: 'English' },
   micNotWorking: {
     zh: '麦克风现在不能用，请爸爸妈妈帮忙看看',

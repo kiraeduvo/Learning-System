@@ -145,3 +145,8 @@
       0 8px 0 var(--primary-dark);
   }
 }
+
+.speak-emoji {
+  line-height: 1;
+  font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}

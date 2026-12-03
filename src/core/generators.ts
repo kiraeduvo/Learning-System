@@ -7,6 +7,7 @@ import { arithQuestion } from './games/arith'
 import { moreLessQuestion, sizeQuestion } from './games/compare'
 import { countQuestion } from './games/count'
 import { englishQuestion } from './games/english'
+import { englishTopicQuestion } from './games/englishTopics'
 import { matchQuestion } from './games/match'
 import { numeralQuestion } from './games/numeral'
 import { orderQuestion } from './games/order'
@@ -54,6 +55,12 @@ function generateOnce(skill: SkillId, d: Difficulty, rng: Rng): Question {
     case 'engColors':
     case 'engNumbers':
       return englishQuestion(skill, d, rng)
+    case 'engAnimals':
+    case 'engFood':
+    case 'engBody':
+    case 'engThings':
+    case 'engNature':
+      return englishTopicQuestion(skill, d, rng)
   }
 }
 

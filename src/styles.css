@@ -1344,3 +1344,30 @@ textarea {
   font-size: 16px;
   font-weight: 600;
 }
+
+.emoji-icon {
+  line-height: 1;
+  font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+.wardrobe-tile {
+  background: #f1e6ff;
+}
+
+/* 换装（简单版，完整版由 agent 做） */
+.wardrobe {
+  align-items: center;
+  gap: 16px;
+  overflow-y: auto;
+}
+.wardrobe .session-top {
+  width: 100%;
+}
+.wardrobe-stage {
+  padding: 12px;
+}
+.wardrobe-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}

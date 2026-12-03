@@ -99,7 +99,13 @@ export function SpeakEngine({ q, lang, say, onSolved }: EngineProps<SpeakQuestio
         <span className="speak-grid" style={{ gridTemplateColumns: `repeat(${cols}, ${cell}px)` }}>
           {Array.from({ length: n }, (_, i) => (
             <span key={i} className="speak-cell" style={{ width: cell, height: cell }}>
-              <ItemArt item={q.item} size={cell * 0.9} />
+              {q.emoji ? (
+                <span className="speak-emoji" style={{ fontSize: cell * 0.78 }}>
+                  {q.emoji}
+                </span>
+              ) : (
+                <ItemArt item={q.item} size={cell * 0.9} />
+              )}
             </span>
           ))}
         </span>

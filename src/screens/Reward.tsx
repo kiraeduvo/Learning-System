@@ -5,7 +5,8 @@ import { ui } from '../core/i18n'
 import { speak } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
-import { ItemArt, Mascot, StarIcon } from '../ui/art'
+import { ItemArt, StarIcon } from '../ui/art'
+import { Buddy } from '../ui/Buddy'
 import { limitReached } from './Home'
 import type { SessionSummary } from './Session'
 
@@ -38,7 +39,7 @@ export function Reward({
 
   return (
     <div className="screen reward">
-      <Mascot size={150} mood="cheer" />
+      <Buddy character={child.avatar} outfit={child.outfit} size={150} mood="cheer" />
       <h1 className="reward-title">{ui('sessionStars', lang, { n: summary.stars })}</h1>
       <div className="reward-stars">
         {Array.from({ length: Math.min(summary.stars, 12) }, (_, i) => (

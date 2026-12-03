@@ -147,6 +147,21 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
           <span className="en-bubble">three</span>
         </span>
       )
+    case 'engAnimals':
+    case 'engFood':
+    case 'engBody':
+    case 'engThings':
+    case 'engNature': {
+      const icon = { engAnimals: ['🐶', 'dog'], engFood: ['🍌', 'banana'], engBody: ['👃', 'nose'], engThings: ['🎒', 'bag'], engNature: ['☀️', 'sun'] }[skill.icon]
+      return (
+        <span className="skill-icon column">
+          <span className="emoji-icon" style={{ fontSize: s * 0.36 }}>
+            {icon[0]}
+          </span>
+          <span className="en-bubble">{icon[1]}</span>
+        </span>
+      )
+    }
     case 'matchNumber':
       return (
         <span className="skill-icon column">
