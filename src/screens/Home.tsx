@@ -14,6 +14,7 @@ import { Buddy } from '../ui/Buddy'
 import { useViewport } from '../ui/hooks'
 import { SkillIcon } from '../ui/SkillIcon'
 import { ParentGate } from './ParentGate'
+import { hasUnseenOutfits } from './Wardrobe'
 
 let greeted = false
 
@@ -175,6 +176,11 @@ export function Home({
                 👗
               </span>
               <span className="tile-label">{ui('dressUp', lang)}</span>
+              {hasUnseenOutfits(child.id, child.stars) && (
+                <span className="wd-tile-new" data-new-outfit>
+                  NEW
+                </span>
+              )}
             </button>
             <button
               type="button"
