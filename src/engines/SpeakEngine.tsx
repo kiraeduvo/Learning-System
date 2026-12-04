@@ -4,12 +4,13 @@
 //   点对：叮一声，小熊说一次完整的句子（It's a dog!），停一下再庆祝。
 //   点错：摇一摇，用英文说那一张是什么、再问一次（That's a cat. Where is the dog?），那张图下面出现它的名字。
 //   错两次：对的那一张轻轻发亮。
-// repeat / answer：按大大的麦克风，说出图里的东西 / 颜色 / 数字。
-//   说对了：小熊用英文说一遍完整的句子（It's a cat!），然后庆祝。
-//   没听到、说得不对：再示范一次（Listen: cat. Your turn!），不算失败，可以一直试。
+// repeat / answer：说出图里的东西 / 颜色 / 数字。不用按麦克风：小熊问完就自动开始听。
+//   麦克风真的开了才变红色（这时候说才听得到），旁边的圈圈跟着声音变大变小。
+//   一听到对的字就算对（不用等孩子停下来）：小熊说一遍完整的句子（It's a cat!），然后庆祝、下一题。
+//   没听到、说得不对：再示范一次（Listen: cat. Your turn!），说完自动再听；一题自动听 3 次，之后按麦克风再试。
 //   试了两次：图下面出现那个字，也出现"下一题"按钮（不会卡住）。
 //   手机不能听（没有语音识别 / 没给麦克风权限）：告诉孩子请大人帮忙，也可以按"我说了"继续。
-// 👂 按钮：再听一次（choose 再问一次，其他的再示范一次）。
+// 👂 按钮：再听一次（choose 再问一次，其他的再示范一次，然后再听孩子说）。
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { heardWord, thatIs } from '../core/english'
@@ -24,7 +25,8 @@ import { scoreFor, useViewport } from '../ui/hooks'
 import type { EngineProps } from './types'
 import './speak.css'
 
-type Phase = 'idle' | 'listening' | 'correct' | 'unavailable'
+/** waiting：小熊在说话 / 麦克风准备中；listening：麦克风开了，说吧！；idle：不自动听了，按麦克风再试 */
+type Phase = 'waiting' | 'listening' | 'idle' | 'correct' | 'unavailable'
 
 /** 说对了（点对了）以后等小熊说完完整的句子（It's an elephant!），再庆祝 */
 const SOLVE_DELAY = 1600
@@ -223,23 +225,31 @@ function MicIcon({ size }: { size: number }) {
   )
 }
 
+/** 一题最多自动听几次（第一次 + 没听到 / 说得不对以后再听）；之后按麦克风再试 */
+const AUTO_LISTENS = 3
+/** 一次最多听多久（毫秒） */
+const LISTEN_MS = 7000
+
+/** 告诉语音识别可能会听到哪些字（Android 13 以上比较容易猜对短短的字） */
+function hintsFor(q: SpeakQuestion): string[] {
+  return [...new Set([q.word, ...q.accept.slice(0, 6), q.model])]
+}
+
 function TalkGame({ q, lang, say, onSolved }: EngineProps<SpeakQuestion>) {
   const { w, h } = useViewport()
-  const [phase, setPhase] = useState<Phase>('idle')
+  const [phase, setPhase] = useState<Phase>('waiting')
   const [tries, setTries] = useState(0)
   const [heard, setHeard] = useState<string | null>(null)
   const alive = useRef(true)
   const solvedRef = useRef(false)
+  const triesRef = useRef(0)
+  const autoLeft = useRef(AUTO_LISTENS)
+  /** 第几次听（旧的那一次回来了就不理） */
+  const round = useRef(0)
   const timer = useRef<number | undefined>(undefined)
+  const levelRef = useRef<HTMLSpanElement | null>(null)
 
-  useEffect(() => {
-    alive.current = true
-    return () => {
-      alive.current = false
-      window.clearTimeout(timer.current)
-      stopListening()
-    }
-  }, [])
+  const setLevel = (v: number) => levelRef.current?.style.setProperty('--level', v.toFixed(2))
 
   const finish = (score: { score: number; firstTry: boolean }, delay: number) => {
     if (solvedRef.current) return
@@ -247,14 +257,30 @@ function TalkGame({ q, lang, say, onSolved }: EngineProps<SpeakQuestion>) {
     timer.current = window.setTimeout(() => onSolved(score), delay)
   }
 
-  const tapMic = async () => {
-    if (phase === 'listening' || solvedRef.current) return
-    stopSpeaking()
-    sfx.tap()
-    setPhase('listening')
-    setHeard(null)
-    const result = await listen('en-US')
+  /** 听一次：小熊说完才开始听，听到对的字马上算对（不用等孩子停下来） */
+  const listenRound = async () => {
     if (!alive.current || solvedRef.current) return
+    const my = ++round.current
+    const current = () => alive.current && my === round.current && !solvedRef.current
+    setPhase('waiting')
+    setLevel(0)
+    const result = await listen({
+      lang: 'en-US',
+      isMatch: (m) => heardWord(m, q.accept),
+      hints: hintsFor(q),
+      maxMs: LISTEN_MS,
+      onReady: () => current() && setPhase('listening'),
+      onLevel: (v) => current() && setLevel(v),
+      onPartial: (m) => current() && setHeard(m[0] ?? null),
+    })
+    if (!current()) return
+    setLevel(0)
+    if (result.status === 'cancelled') {
+      // 小熊又说话了（例如按了 🔊）：说完再听
+      if (autoLeft.current > 0) void listenRound()
+      else setPhase('idle')
+      return
+    }
     if (result.status === 'unavailable' || result.status === 'denied') {
       setPhase('unavailable')
       void speak(ui('micNotWorking', lang), lang)
@@ -264,15 +290,51 @@ function TalkGame({ q, lang, say, onSolved }: EngineProps<SpeakQuestion>) {
       setPhase('correct')
       setHeard(result.matches[0] ?? null)
       say(`${q.model}!`)
-      finish(scoreFor(tries), SOLVE_DELAY)
+      finish(scoreFor(triesRef.current), SOLVE_DELAY)
       return
     }
-    // 没听到或说得不对：再示范一次，鼓励再试
-    setPhase('idle')
-    setTries((t) => t + 1)
-    if (result.status === 'heard') setHeard(result.matches[0] ?? null)
-    sfx.wrong()
+    // 没听到或说得不对：再示范一次（Listen: cat. Your turn!），说完自动再听
+    triesRef.current++
+    setTries(triesRef.current)
+    if (result.status === 'heard') {
+      setHeard(result.matches[0] ?? null)
+      sfx.wrong()
+    } else setHeard(null)
+    autoLeft.current--
     say(enTryAgain(q.word))
+    if (autoLeft.current > 0) void listenRound()
+    else setPhase('idle')
+  }
+
+  useEffect(() => {
+    alive.current = true
+    // 题目（350ms 后开始读）读完就开始听
+    const t = window.setTimeout(() => void listenRound(), 600)
+    return () => {
+      alive.current = false
+      window.clearTimeout(t)
+      window.clearTimeout(timer.current)
+      stopListening()
+    }
+    // 只在这一题开始时
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /** 按麦克风：马上听（小熊还在说的话先停下来） */
+  const tapMic = () => {
+    if (phase === 'listening' || solvedRef.current) return
+    stopSpeaking()
+    sfx.tap()
+    autoLeft.current = Math.max(autoLeft.current, 1)
+    void listenRound()
+  }
+
+  /** 再听一次示范，听完换孩子说 */
+  const tapListen = () => {
+    if (solvedRef.current) return
+    autoLeft.current = Math.max(autoLeft.current, 1)
+    say(`${q.model}.`)
+    void listenRound()
   }
 
   const n = q.count
@@ -327,29 +389,34 @@ function TalkGame({ q, lang, say, onSolved }: EngineProps<SpeakQuestion>) {
           <button
             type="button"
             className="speak-listen"
-            onClick={() => say(`${q.model}.`)}
+            onClick={tapListen}
             aria-label="listen"
             data-listen
-            disabled={phase === 'listening' || phase === 'correct'}
+            disabled={phase === 'correct'}
           >
             {listenIcon([q.emoji])}
           </button>
-          <button
-            type="button"
-            className={`speak-mic ${phase}`}
-            style={{ width: mic, height: mic }}
-            onClick={() => void tapMic()}
-            data-mic
-            aria-label="speak"
-            disabled={phase === 'correct'}
-          >
-            <MicIcon size={mic * 0.5} />
-          </button>
+          <span className={`speak-mic-wrap ${phase === 'listening' ? 'live' : ''}`} style={{ width: mic, height: mic }}>
+            {/* 跟着声音变大变小的圈圈：孩子看得到手机有在听 */}
+            <span className="speak-level" ref={levelRef} aria-hidden="true" />
+            <button
+              type="button"
+              className={`speak-mic ${phase}`}
+              style={{ width: mic, height: mic }}
+              onClick={tapMic}
+              data-mic
+              aria-label="speak"
+              disabled={phase === 'correct'}
+            >
+              <MicIcon size={mic * 0.5} />
+            </button>
+          </span>
           {canSkip ? (
             <button
               type="button"
               className="speak-next"
               onClick={() => {
+                round.current++
                 stopListening()
                 finish({ score: 0, firstTry: false }, 200)
               }}

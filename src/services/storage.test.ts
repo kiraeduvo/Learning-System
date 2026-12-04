@@ -52,3 +52,18 @@ describe('chat settings', () => {
     expect(back.children[0].settings).toMatchObject({ chatModel: 'claude-sonnet-5-5', chatMinutes: 10 })
   })
 })
+
+describe('voice settings', () => {
+  it('new children use the recorded voice and the phone default voice', () => {
+    expect(newChild('Mia', 2022, 'bear', 'zh').settings).toMatchObject({ naturalVoice: true, enVoice: null })
+  })
+
+  it('keeps good values and drops bad ones', () => {
+    expect(withSettings({ naturalVoice: false, enVoice: 'en-us-x-tpf-local' })).toMatchObject({
+      naturalVoice: false,
+      enVoice: 'en-us-x-tpf-local',
+    })
+    expect(withSettings({ naturalVoice: 'yes', enVoice: 5 })).toMatchObject({ naturalVoice: true, enVoice: null })
+    expect(withSettings({ naturalVoice: undefined, enVoice: '' })).toMatchObject({ naturalVoice: true, enVoice: null })
+  })
+})

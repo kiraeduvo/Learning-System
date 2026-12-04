@@ -110,6 +110,37 @@
     0 8px 0 #c93c43;
   animation: listening 1s ease-out infinite;
 }
+/* 小熊在说话 / 麦克风还在准备：先等一下（淡淡的，不发光） */
+.speak-mic.waiting {
+  opacity: 0.55;
+  animation: none;
+}
+
+/* 跟着声音变大变小的圈圈（在麦克风后面） */
+.speak-mic-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.speak-mic-wrap .speak-mic {
+  position: relative;
+}
+.speak-level {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(242, 84, 91, 0.3);
+  transform: scale(calc(1.05 + var(--level, 0) * 0.65));
+  transition:
+    transform 0.08s linear,
+    opacity 0.2s;
+  opacity: 0;
+  pointer-events: none;
+}
+.speak-mic-wrap.live .speak-level {
+  opacity: 1;
+}
+
 .speak-mic.correct,
 .speak-mic:disabled {
   background: var(--good);

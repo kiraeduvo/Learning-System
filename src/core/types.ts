@@ -222,6 +222,10 @@ export interface ChildSettings {
   chatDailyMinutes: number
   /** 听不懂时用孩子的语言（中文 / 马来文）帮忙 */
   chatHelp: boolean
+  /** 英文课用录好的自然语音（关掉就全部用手机的语音） */
+  naturalVoice: boolean
+  /** 英文用手机的哪一个语音（名字；null = 手机默认的） */
+  enVoice: string | null
 }
 
 /** AI 聊天的模型（Claude） */

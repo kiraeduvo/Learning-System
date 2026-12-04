@@ -8,7 +8,7 @@ import { isUnlocked, MASTERY_LABEL_ZH, masteryLevel } from '../core/learning'
 import { SKILLS, STRAND_NAMES, type Strand } from '../core/skills'
 import type { ChildProfile, ChildSettings, Lang } from '../core/types'
 import { listen, listenAvailable } from '../services/listen'
-import { openVoiceInstall, speak, voiceStatus, type VoiceStatus } from '../services/speech'
+import { englishVoices, openVoiceInstall, speak, voiceStatus, type DeviceVoice, type VoiceStatus } from '../services/speech'
 import { makeBackup, newChild, parseBackup } from '../services/storage'
 import { useStore } from '../state/store'
 import { Avatar } from '../ui/art'
@@ -168,10 +168,95 @@ function VoiceSection({ lang, rate }: { lang: Lang; rate: number }) {
   )
 }
 
+/** 英文的语音：录好的自然语音（英文课）、手机的英文语音（AI 聊天、没有录音的句子） */
+function EnglishVoiceSection({
+  child,
+  set,
+}: {
+  child: ChildProfile
+  set: (patch: Partial<ChildSettings>) => void
+}) {
+  const s = child.settings
+  const [voices, setVoices] = useState<DeviceVoice[] | null>(null)
+  const [showAll, setShowAll] = useState(false)
+  useEffect(() => {
+    let alive = true
+    void englishVoices().then((v) => alive && setVoices(v))
+    return () => {
+      alive = false
+    }
+  }, [])
+  const sample = "It's a cat. Can you say cat?"
+  const shown = voices ? (showAll ? voices : voices.filter((v) => v.local || v.name === s.enVoice).slice(0, 8)) : []
+  return (
+    <Section title="英文的声音">
+      <Toggle
+        label="英文课用录好的自然声音（推荐）"
+        on={s.naturalVoice}
+        onChange={(naturalVoice) => set({ naturalVoice })}
+      />
+      <div className="row-actions">
+        <button
+          type="button"
+          className="btn"
+          data-voice-sample
+          onClick={() => void speak(sample, 'en', s.speechRate, { clips: s.naturalVoice })}
+        >
+          🔊 听听看
+        </button>
+      </div>
+      <p className="hint">
+        英文课的句子（It&apos;s a cat. Can you say cat? 这些）都预先用 AI 录好了，比手机内建的声音自然很多，也不用上网。AI
+        聊天的句子每次不一样，还是用手机的声音：觉得不自然的话，在下面换一个试试看。
+      </p>
+      <h3>手机的英文声音（AI 聊天用）</h3>
+      {voices === null ? (
+        <p className="hint">…</p>
+      ) : voices.length === 0 ? (
+        <p className="hint">找不到手机的英文声音。到「设置 → 文字转语音（TTS）」选 Google 语音服务，下载英文的语音资料。</p>
+      ) : (
+        <div className="voice-list" data-voice-list>
+          <div className={`voice-row ${s.enVoice === null ? 'on' : ''}`}>
+            <button type="button" className="voice-pick" onClick={() => set({ enVoice: null })}>
+              {s.enVoice === null ? '● ' : '○ '}手机默认的
+            </button>
+            <button type="button" className="voice-try" aria-label="试听" onClick={() => void speak(sample, 'en', s.speechRate, { clips: false })}>
+              ▶
+            </button>
+          </div>
+          {shown.map((v) => (
+            <div key={v.name} className={`voice-row ${s.enVoice === v.name ? 'on' : ''}`}>
+              <button type="button" className="voice-pick" onClick={() => set({ enVoice: v.name })}>
+                {s.enVoice === v.name ? '● ' : '○ '}
+                {v.lang} · {v.name}
+                {v.local ? '' : '（要上网）'}
+              </button>
+              <button
+                type="button"
+                className="voice-try"
+                aria-label="试听"
+                onClick={() => void speak(sample, 'en', s.speechRate, { voiceName: v.name })}
+              >
+                ▶
+              </button>
+            </div>
+          ))}
+          {!showAll && voices.length > shown.length && (
+            <button type="button" className="link" onClick={() => setShowAll(true)}>
+              显示全部 {voices.length} 个
+            </button>
+          )}
+        </div>
+      )}
+    </Section>
+  )
+}
+
 /** 英文课要听孩子说话：测试手机的语音识别 */
 function ListenSection() {
   const [status, setStatus] = useState<string>('')
   const [busy, setBusy] = useState(false)
+  const [level, setLevel] = useState(0)
   useEffect(() => {
     void listenAvailable().then((s) =>
       setStatus(
@@ -187,24 +272,43 @@ function ListenSection() {
   }, [])
   const test = async () => {
     setBusy(true)
-    setStatus('请说一句英文，例如 "It\'s a cat"……')
-    const r = await listen('en-US')
+    setLevel(0)
+    setStatus('准备中…')
+    const r = await listen({
+      lang: 'en-US',
+      onReady: () => setStatus('🎤 请说一句英文，例如 "It\'s a cat"……'),
+      onLevel: setLevel,
+      onPartial: (m) => setStatus(`听到：${m[0]}…`),
+    })
     setBusy(false)
+    setLevel(0)
     if (r.status === 'heard') setStatus(`听到：${r.matches.slice(0, 3).join(' / ')}`)
-    else if (r.status === 'silent') setStatus('没有听到，再试一次（靠近一点、大声一点）')
+    else if (r.status === 'silent')
+      setStatus(
+        r.reason === 'network'
+          ? '没有听到：手机的语音识别要上网（或到 Google app 下载英文的离线语音识别）'
+          : '没有听到，再试一次（靠近一点、大声一点）',
+      )
     else if (r.status === 'denied') setStatus('❌ 没有麦克风权限：到手机设置 → 应用 → 学习乐园 → 权限，打开麦克风')
+    else if (r.status === 'cancelled') setStatus('')
     else setStatus('❌ 这台手机没有语音识别：请安装或更新「Google」app')
   }
   return (
     <Section title="英文语音识别（看图说英文）">
-      <p>{status || '检查中…'}</p>
+      <p data-listen-status>{status || '检查中…'}</p>
+      {busy && (
+        <div className="mic-meter" aria-hidden="true">
+          <span style={{ width: `${Math.round(level * 100)}%` }} />
+        </div>
+      )}
       <div className="row-actions">
-        <button type="button" className="btn" disabled={busy} onClick={() => void test()}>
+        <button type="button" className="btn" disabled={busy} onClick={() => void test()} data-listen-test>
           🎤 测试：说一句英文
         </button>
       </div>
       <p className="hint">
-        用手机内建的 Google 语音识别，不用 API key，也不用钱。小孩的发音不一定听得准，所以 app 会比较宽松：说得差不多就算对。
+        用手机内建的 Google 语音识别，不用 API key，也不用钱。看图说英文的时候不用按麦克风：小熊问完就会自己开始听，麦克风变红色、旁边的圈圈跟着声音动，就是在听。小孩的发音不一定听得准，所以
+        app 会比较宽松：说得差不多（例如 cat 说成 tat）就算对。
       </p>
     </Section>
   )
@@ -479,6 +583,7 @@ export function Parent({ onBack }: { onBack: () => void }) {
 
         <ProgressSection child={child} />
         <VoiceSection lang={s.lang} rate={s.speechRate} />
+        <EnglishVoiceSection child={child} set={set} />
         <ListenSection />
         <AiSection child={child} set={set} />
         <ChatLogSection child={child} />

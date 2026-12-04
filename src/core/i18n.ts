@@ -226,7 +226,7 @@ export function promptText(p: Prompt, lang: Lang): string {
   }
 }
 
-const PRAISE: Record<Lang, string[]> = {
+export const PRAISE: Record<Lang, string[]> = {
   zh: ['答对了！', '真棒！', '好厉害！', '太棒了！', '你做到了！'],
   ms: ['Betul!', 'Bagus!', 'Hebat!', 'Pandai!', 'Syabas!'],
   en: ['Correct!', 'Great job!', 'Awesome!', 'Well done!', 'You did it!'],

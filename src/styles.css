@@ -1362,3 +1362,49 @@ textarea {
   background: rgba(255, 255, 255, 0.75);
   box-shadow: 0 3px 0 var(--line);
 }
+
+/* 家长区：手机的英文声音、麦克风测试 */
+.voice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+.voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.voice-row.on {
+  outline: 2px solid var(--sky);
+}
+.voice-pick {
+  flex: 1;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.voice-try {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 2px 0 var(--line);
+}
+.mic-meter {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 6px 0 10px;
+}
+.mic-meter span {
+  display: block;
+  height: 100%;
+  background: var(--bad);
+  transition: width 0.08s linear;
+}

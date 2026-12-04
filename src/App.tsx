@@ -12,7 +12,7 @@ import { Setup } from './screens/Setup'
 import { Stickers } from './screens/Stickers'
 import { Wardrobe } from './screens/Wardrobe'
 import { music } from './services/music'
-import { stopSpeaking } from './services/speech'
+import { configureVoice, stopSpeaking } from './services/speech'
 import { useStore } from './state/store'
 
 type Screen =
@@ -38,6 +38,10 @@ export default function App() {
   useEffect(() => {
     music.configure({ enabled: settings?.music ?? false, volume: settings?.musicVolume ?? 0.3 })
   }, [settings?.music, settings?.musicVolume])
+  // 英文的语音：录好的自然语音、手机的哪一个语音
+  useEffect(() => {
+    configureVoice({ natural: settings?.naturalVoice ?? true, enVoice: settings?.enVoice ?? null })
+  }, [settings?.naturalVoice, settings?.enVoice])
   useEffect(() => {
     if (!settings) music.setMode('off')
     else if (screen.name === 'session') music.setMode(settings.musicInGames ? 'game' : 'off')

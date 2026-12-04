@@ -64,7 +64,8 @@ async function say(text: string, lang: Lang, rate: number): Promise<void> {
   const guard = 3000 + (text.length * 160) / Math.max(0.5, rate)
   let timer: number | undefined
   await Promise.race([
-    speak(text, lang, rate),
+    // 聊天不用录好的语音：小熊每一句都不一样，一下录音一下手机的声音很奇怪
+    speak(text, lang, rate, { clips: false }),
     new Promise<void>((resolve) => {
       timer = window.setTimeout(resolve, guard)
     }),
@@ -117,6 +118,10 @@ export function Chat({
   const [elapsed, setElapsed] = useState(0)
   const [errorText, setErrorText] = useState('')
   const [micBroken, setMicBroken] = useState(false)
+  /** 麦克风真的开始听了 */
+  const [micReady, setMicReady] = useState(false)
+  const levelRef = useRef<HTMLSpanElement | null>(null)
+  const setLevel = (v: number) => levelRef.current?.style.setProperty('--level', v.toFixed(2))
 
   const gen = useRef(0)
   const finished = useRef(false)
@@ -330,12 +335,30 @@ export function Chat({
     void send({ kind: 'said', text, alternatives: matches.slice(1, 3) })
   }
 
+  /** 听孩子说一句（麦克风真的开了才变红色；圈圈跟着声音动） */
+  const listenNow = async () => {
+    setMicReady(false)
+    setLevel(0)
+    const out = await listen({
+      lang: 'en-US',
+      maxMs: 12000,
+      // 小熊给的选择（dog、cat……）很可能就是孩子要说的
+      hints: current.current?.choices.map((c) => c.word) ?? [],
+      onReady: () => setMicReady(true),
+      onLevel: setLevel,
+    })
+    setMicReady(false)
+    setLevel(0)
+    return out
+  }
+
   const autoListen = async (my: number) => {
     setStatus('listening')
-    const out = await listen('en-US')
+    const out = await listenNow()
     if (my !== gen.current) return
     if (out.status === 'heard') return heardIt(out.matches)
     if (out.status === 'unavailable' || out.status === 'denied') return micGone()
+    if (out.status === 'cancelled') return setStatus('waiting')
     miss.current++
     if (miss.current === 1 && current.current) {
       // 没听到：只重复问题，再听一次
@@ -368,7 +391,7 @@ export function Chat({
     startedAt.current = Date.now()
     resumedAt.current = Date.now()
     setPhase('chat')
-    void speak(`${CHAT_TOPIC_BY_ID[t].en}!`, 'en', cfg.rate)
+    void speak(`${CHAT_TOPIC_BY_ID[t].en}!`, 'en', cfg.rate, { clips: false })
     void send({ kind: 'start' })
   }
 
@@ -385,7 +408,7 @@ export function Chat({
     stopSpeaking()
     sfx.tap()
     setStatus('listening')
-    const out = await listen('en-US')
+    const out = await listenNow()
     if (my !== gen.current) return
     if (out.status === 'heard') return heardIt(out.matches)
     if (out.status === 'unavailable' || out.status === 'denied') return micGone()
@@ -401,7 +424,7 @@ export function Chat({
     setTapped(ch.word)
     silentStreak.current = 0
     // 孩子点了图，也听一次那个字
-    void speak(ch.word, 'en', cfg.rate)
+    void speak(ch.word, 'en', cfg.rate, { clips: false })
     void send({ kind: 'tapped', word: ch.word })
   }
 
@@ -727,17 +750,23 @@ export function Chat({
                     <span className="speak-next-space" />
                   )
                 ) : (
-                  <button
-                    type="button"
-                    className={`speak-mic chat-mic ${status === 'listening' ? 'listening' : ''}`}
-                    style={{ width: micSize, height: micSize, fontSize: micSize * 0.46 }}
-                    disabled={thinking}
-                    onClick={() => void tapMic()}
-                    aria-label="talk"
-                    data-chat-mic
+                  <span
+                    className={`speak-mic-wrap ${status === 'listening' && micReady ? 'live' : ''}`}
+                    style={{ width: micSize, height: micSize }}
                   >
-                    🎤
-                  </button>
+                    <span className="speak-level" ref={levelRef} aria-hidden="true" />
+                    <button
+                      type="button"
+                      className={`speak-mic chat-mic ${status === 'listening' ? (micReady ? 'listening' : 'waiting') : ''}`}
+                      style={{ width: micSize, height: micSize, fontSize: micSize * 0.46 }}
+                      disabled={thinking}
+                      onClick={() => void tapMic()}
+                      aria-label="talk"
+                      data-chat-mic
+                    >
+                      🎤
+                    </button>
+                  </span>
                 )}
                 <button
                   type="button"

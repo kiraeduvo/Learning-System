@@ -4,6 +4,7 @@
 //   - 听到的几种可能（语音识别会给几个猜测）里，只要有一个说到这个字就算对
 //   - 复数（cats）、常见的听错（three → tree、two → to）也算对
 //   - 4 个字母以上的字，差一个字母也算对（balloon → baloon）
+//   - 3–4 岁小孩常见的发音也算对（kidSound）：cat 说成 tat、red 说成 wed、three 说成 tree……
 //   - 两个字的（ice cream、teddy bear）：连着说、黏成一个字（icecream）、被拆开（pine apple）都算对
 
 import type { ColorName, ObjectKind } from './types'
@@ -108,16 +109,70 @@ export function editDistance(a: string, b: string): number {
   return dp[a.length][b.length]
 }
 
+// ---------- 小孩的发音 ----------
+//
+// 3–4 岁的小孩还不会发所有的音，常常有固定的换法（语言治疗说的 phonological processes）：
+//   k、g 说成 t、d（cat → tat、go → do）；r、l 说成 w（red → wed、lion → wion）；
+//   th 说成 d / f / t（that → dat、three → tree）；s、sh、ch、z 不分（ship → sip）；p、b 不分；f、v 不分。
+// 把字变成"大概的声音"（这些差别都当成一样），声音一样就算对。母音不动：cat 跟 cut、dog 跟 duck 还是不一样。
+
+const KID_CLASS: Record<string, string> = {
+  k: 'T', g: 'T', t: 'T', d: 'T',
+  p: 'P', b: 'P',
+  f: 'F', v: 'F',
+  s: 'S',
+  r: 'W', l: 'W', w: 'W', Y: 'W',
+}
+
+/** 一个字大概的声音（一个一个音） */
+export function kidSound(word: string): string[] {
+  let w = word.toLowerCase().replace(/[^a-z]/g, '')
+  if (!w) return []
+  w = w
+    .replace(/^kn/, 'n')
+    .replace(/^wr/, 'r')
+    .replace(/^wh/, 'w')
+    .replace(/ght/g, 't')
+    .replace(/gh/g, '')
+    .replace(/ph/g, 'f')
+    .replace(/tch/g, 'ch')
+    .replace(/dge/g, 'j')
+    .replace(/ck/g, 'k')
+    .replace(/qu/g, 'kw')
+    .replace(/x/g, 'ks')
+    .replace(/c(?=[eiy])/g, 's')
+    .replace(/c/g, 'k')
+    .replace(/th/g, 't')
+    .replace(/sh|ch|j|z/g, 's')
+    // 不发音的 e（bike、nose），但 the、be 这种只有一个母音的不拿掉
+    .replace(/(?<=[aeiouy].*[^aeiouy])e$/, '')
+    // 母音前面的 y 是子音（yellow、yes）
+    .replace(/y(?=[aeiou])/g, 'Y')
+    .replace(/(.)\1+/g, '$1')
+  return (w.match(/[aeiouy]+|[^aeiouy]/g) ?? []).map((p) => KID_CLASS[p] ?? p)
+}
+
+/** 听到的字跟要说的字，用小孩的发音来听是不是一样（太短的字不算：a、I） */
+export function soundsAlike(heard: string, target: string): boolean {
+  if (target.includes(' ')) return false
+  const t = kidSound(target)
+  if (t.length < 2) return false
+  const h = kidSound(heard)
+  return h.length === t.length && h.every((p, i) => p === t[i])
+}
+
 /** 两个字的说法最多几个字连在一起看（ice cream、fire engine） */
 const MAX_PHRASE = 3
 
-/** 语音识别给的几个猜测里，有没有说到这个字 */
+/** 语音识别给的几个猜测里，有没有说到这个字（accept 的第一个是那个字本身） */
 export function heardWord(alternatives: readonly string[], accept: readonly string[]): boolean {
   for (const alt of alternatives) {
     const words = speechWords(alt)
     for (const w of words) {
       if (accept.includes(w)) return true
       if (w.length >= 4 && accept.some((a) => a.length >= 4 && editDistance(w, a) <= 1)) return true
+      // 小孩的发音只跟那个字本身比（清单的第一个），不跟"常听错的"比，不然会越比越松（bag → bad → bed）
+      if (accept.length > 0 && soundsAlike(w, accept[0])) return true
     }
     // 连着的两三个字：ice cream（清单里有空格的说法），或拆开的 pine apple → pineapple
     for (let i = 0; i < words.length; i++) {

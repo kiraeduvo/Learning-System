@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS: ChildSettings = {
   chatMinutes: 5,
   chatDailyMinutes: 15,
   chatHelp: true,
+  naturalVoice: true,
+  enVoice: null,
 }
 
 const CHAT_MODELS: ChatModel[] = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']
@@ -85,6 +87,8 @@ function normalizeChild(raw: unknown): ChildProfile | null {
       chatMinutes: num(s.chatMinutes, 1, 30, DEFAULT_SETTINGS.chatMinutes),
       chatDailyMinutes: num(s.chatDailyMinutes, 1, 120, DEFAULT_SETTINGS.chatDailyMinutes),
       chatHelp: typeof s.chatHelp === 'boolean' ? s.chatHelp : DEFAULT_SETTINGS.chatHelp,
+      naturalVoice: typeof s.naturalVoice === 'boolean' ? s.naturalVoice : DEFAULT_SETTINGS.naturalVoice,
+      enVoice: typeof s.enVoice === 'string' && s.enVoice.length > 0 && s.enVoice.length < 200 ? s.enVoice : null,
     },
     reward: c.reward && typeof c.reward.goalStars === 'number' ? c.reward : null,
     stars: typeof c.stars === 'number' ? c.stars : 0,

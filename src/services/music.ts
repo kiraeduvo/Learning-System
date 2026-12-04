@@ -50,7 +50,15 @@ function ensureCtx(): AudioContext | null {
   }
   master = ctx.createGain()
   master.gain.value = 0
-  master.connect(ctx.destination)
+  // 放大以后几个音叠在一起可能太大声：轻轻压一下，不会破音
+  const limiter = ctx.createDynamicsCompressor()
+  limiter.threshold.value = -6
+  limiter.knee.value = 6
+  limiter.ratio.value = 12
+  limiter.attack.value = 0.003
+  limiter.release.value = 0.25
+  master.connect(limiter)
+  limiter.connect(ctx.destination)
   // 回音：一点点就好，让音乐盒比较温暖
   echoIn = ctx.createGain()
   echoIn.gain.value = 0.18
@@ -65,11 +73,16 @@ function ensureCtx(): AudioContext | null {
   return ctx
 }
 
+/** 音乐盒的声音很柔，手机喇叭听起来太小声：整体放大（家长区的「小 / 中 / 大」还是一样用） */
+const LOUDNESS = 1.8
+/** 练习的时候小声一点（小熊说话时还会再压低，孩子说话时暂停） */
+const GAME_LEVEL = 0.6
+
 function targetGain(): number {
   if (!enabled || mode === 'off' || micPaused) return 0
-  let g = baseVolume * (mode === 'game' ? 0.45 : 1)
+  let g = baseVolume * LOUDNESS * (mode === 'game' ? GAME_LEVEL : 1)
   if (ducked) g *= 0.25
-  return g
+  return Math.min(1, g)
 }
 
 function applyGain(fast = false): void {

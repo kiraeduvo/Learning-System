@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorWord, editDistance, heardWord, nounWord, numberEnWord, speechWords } from './english'
+import { colorWord, editDistance, heardWord, kidSound, nounWord, numberEnWord, soundsAlike, speechWords } from './english'
 import { englishQuestion } from './games/english'
 import { promptText } from './i18n'
 import { planSession } from './learning'
@@ -47,6 +47,42 @@ describe('听到的话算不算对', () => {
     expect(speechWords("It's a CAT!")).toEqual(["it's", 'a', 'cat'])
     expect(editDistance('balloon', 'baloon')).toBe(1)
     expect(editDistance('cat', 'dog')).toBe(3)
+  })
+})
+
+describe('3–4 岁小孩的发音也算对', () => {
+  it('k/g 说成 t/d、r/l 说成 w、th 说成 t/d、sh 说成 s', () => {
+    expect(heardWord(['tat'], nounWord('cat').accept)).toBe(true)
+    expect(heardWord(["It's a tat"], nounWord('cat').accept)).toBe(true)
+    expect(heardWord(['that'], nounWord('cat').accept)).toBe(true)
+    expect(heardWord(['tuck'], nounWord('duck').accept)).toBe(true)
+    expect(heardWord(['fis'], nounWord('fish').accept)).toBe(true)
+    expect(heardWord(['wed'], colorWord('red').accept)).toBe(true)
+    expect(heardWord(['gween'], colorWord('green').accept)).toBe(true)
+    expect(heardWord(['lellow'], colorWord('yellow').accept)).toBe(true)
+    expect(heardWord(['den'], numberEnWord(10).accept)).toBe(true)
+  })
+
+  it('母音不一样、别的字还是不算', () => {
+    expect(heardWord(['cut'], nounWord('cat').accept)).toBe(false)
+    expect(heardWord(['dog'], nounWord('cat').accept)).toBe(false)
+    expect(heardWord(['bat'], nounWord('cat').accept)).toBe(false)
+    expect(heardWord(['bed'], colorWord('red').accept)).toBe(false)
+    expect(heardWord(['a'], nounWord('cat').accept)).toBe(false)
+  })
+
+  it('只跟那个字本身比，不跟"常听错的"比', () => {
+    // bed 的清单里有 bad（常听错）；bag 跟 bad 用小孩的发音听是一样的，但不能因为这样就算 bed
+    expect(soundsAlike('bag', 'bad')).toBe(true)
+    expect(heardWord(['bag'], ['bed', 'beds', 'bad'])).toBe(false)
+  })
+
+  it('大概的声音', () => {
+    expect(kidSound('cat')).toEqual(['T', 'a', 'T'])
+    expect(kidSound('three')).toEqual(kidSound('tree'))
+    expect(kidSound('bike')).toEqual(['P', 'i', 'T'])
+    expect(kidSound('yellow')).toEqual(kidSound('lellow'))
+    expect(kidSound('')).toEqual([])
   })
 })
 
