@@ -126,7 +126,7 @@ export function Home({
           </button>
         )}
         <button type="button" className="parent-btn" onClick={() => setGate(true)} aria-label="家长区">
-          ⚙︎
+          家长
         </button>
       </header>
 

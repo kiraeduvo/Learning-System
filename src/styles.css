@@ -268,13 +268,32 @@ textarea {
   font-weight: 600;
   box-shadow: 0 3px 0 var(--line);
 }
+/* 家长区的按钮：写「家长」两个字，家长才找得到（进去还要答大人的算术） */
 .parent-btn {
-  width: 44px;
   height: 44px;
-  border-radius: 50%;
-  font-size: 22px;
-  color: var(--ink-soft);
-  background: rgba(255, 255, 255, 0.6);
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 0 var(--line);
+}
+/* 上面一排放不下的时候：名字变短（…），按钮不要被挤扁 */
+.topbar > .star-pill,
+.topbar > .music-btn,
+.topbar > .parent-btn {
+  flex-shrink: 0;
+}
+.topbar > .child-chip {
+  min-width: 0;
+}
+.topbar > .child-chip > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .home-main {
   flex: 1;
