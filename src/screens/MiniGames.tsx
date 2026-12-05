@@ -4,7 +4,18 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { coinsFor } from '../core/collection'
 import { praise, ui } from '../core/i18n'
 import { activityLog } from '../core/report'
-import { balloonRounds, memoryDeck, type Balloon, type MemoryCard, type MiniGameId } from '../core/minigames'
+import {
+  balloonRounds,
+  memoryDeck,
+  MONSTER_STEP_MS,
+  RACE_STEPS,
+  RACE_WIN_BONUS,
+  raceRounds,
+  type Balloon,
+  type MemoryCard,
+  type MiniGameId,
+} from '../core/minigames'
+import { Buddy } from '../ui/Buddy'
 import { defaultRng } from '../core/rng'
 import { speak, stopSpeaking } from '../services/speech'
 import { sfx } from '../services/sfx'
@@ -15,9 +26,10 @@ import { TopicArtView } from '../ui/topicArt'
 import type { SessionSummary } from './Session'
 import './minigames.css'
 
-const GAMES: { id: MiniGameId; emoji: string; key: 'memoryGame' | 'balloonGame'; color: string }[] = [
+const GAMES: { id: MiniGameId; emoji: string; key: 'memoryGame' | 'balloonGame' | 'raceGame'; color: string }[] = [
   { id: 'memory', emoji: '🃏', key: 'memoryGame', color: '#d6ecff' },
   { id: 'balloon', emoji: '🎈', key: 'balloonGame', color: '#ffe0ea' },
+  { id: 'race', emoji: '👾', key: 'raceGame', color: '#e3f7d6' },
 ]
 
 export function MiniGameList({ onBack, onPick }: { onBack: () => void; onPick: (id: MiniGameId) => void }) {
@@ -92,8 +104,8 @@ function GameTop({ score, total, onExit }: { score: number; total: number; onExi
 function useFinish(id: MiniGameId, onDone: (s: SessionSummary) => void) {
   const { updateChild } = useStore()
   const [startedAt] = useState(() => Date.now())
-  return (correct: number, firstTry = correct) => {
-    const coins = coinsFor({ correct })
+  return (correct: number, firstTry = correct, bonus = 0) => {
+    const coins = coinsFor({ correct }) + bonus
     updateChild((c) => ({
       ...c,
       stars: c.stars + correct,
@@ -290,6 +302,151 @@ export function BalloonGame({ onDone, onExit }: { onDone: (s: SessionSummary) =>
           />
         ))}
       </div>
+    </div>
+  )
+}
+
+type RaceEnd = 'win' | 'lose' | null
+
+export function RaceGame({ onDone, onExit }: { onDone: (s: SessionSummary) => void; onExit: () => void }) {
+  const { child } = useStore()
+  const { w, h } = useViewport()
+  const lang = child?.settings.lang ?? 'zh'
+  const rate = child?.settings.speechRate ?? 0.9
+  const rounds = useMemo(() => raceRounds(defaultRng), [])
+  const [index, setIndex] = useState(0)
+  const [me, setMe] = useState(0)
+  const [monster, setMonster] = useState(0)
+  const [end, setEnd] = useState<RaceEnd>(null)
+  const [wrong, setWrong] = useState<string | null>(null)
+  const [hop, setHop] = useState(false)
+  const misses = useRef(new Set<number>())
+  const timers = useRef<number[]>([])
+  const finish = useFinish('race', onDone)
+  const round = rounds[index % rounds.length]
+
+  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms))
+
+  useEffect(() => {
+    const ts = timers.current
+    return () => ts.forEach((x) => window.clearTimeout(x))
+  }, [])
+
+  // 开始：Ready, go! 然后念第一题
+  useEffect(() => {
+    if (index === 0) {
+      void speak('Ready, go!', 'en', rate).then(() => speak(round.ask, 'en', rate))
+      return
+    }
+    if (!end) void speak(round.ask, 'en', rate)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index])
+
+  // 怪兽自己慢慢走
+  useEffect(() => {
+    if (end) return
+    const t = window.setInterval(() => setMonster((m) => Math.min(RACE_STEPS, m + 1)), MONSTER_STEP_MS)
+    return () => window.clearInterval(t)
+  }, [end])
+
+  const over = (result: Exclude<RaceEnd, null>, steps: number) => {
+    setEnd(result)
+    if (result === 'win') sfx.win()
+    else sfx.wrong()
+    void speak(ui(result === 'win' ? 'raceWin' : 'raceLose', lang), lang, rate)
+    later(() => finish(steps, steps - misses.current.size, result === 'win' ? RACE_WIN_BONUS : 0), 2600)
+  }
+
+  useEffect(() => {
+    if (!end && monster >= RACE_STEPS && me < RACE_STEPS) over('lose', me)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [monster])
+
+  const tap = (b: Balloon) => {
+    if (end || hop) return
+    sfx.unlock()
+    if (b.word !== round.word) {
+      sfx.wrong()
+      misses.current.add(index)
+      setWrong(b.word)
+      later(() => setWrong(null), 500)
+      void speak(`${b.that} ${round.ask}`, 'en', rate)
+      return
+    }
+    sfx.correct()
+    const next = me + 1
+    setMe(next)
+    setHop(true)
+    later(() => setHop(false), 450)
+    if (next >= RACE_STEPS) over('win', next)
+    else {
+      void speak(praise('en'), 'en', rate)
+      later(() => setIndex((i) => i + 1), 900)
+    }
+  }
+
+  if (!child) return null
+  const landscape = w > h
+  const lane = Math.min(w - 40, 720)
+  const runner = landscape ? Math.min(46, h * 0.11) : Math.min(70, lane / 8)
+  const pos = (steps: number) => (steps / RACE_STEPS) * (lane - runner - 40)
+  // 卡片用剩下的高度（上面一排、两条跑道、题目）
+  const left = h - 64 - 2 * (runner + 16) - 8 - 64 - 40
+  const card = Math.floor(Math.max(70, Math.min((w - 60) / 3, left, 160)))
+
+  return (
+    <div className="screen mg-race">
+      <GameTop score={me} total={RACE_STEPS} onExit={onExit} />
+      <div className="race-track" style={{ width: lane }} data-me={me} data-monster={monster}>
+        {(['me', 'monster'] as const).map((who) => (
+          <div key={who} className={`race-lane ${who}`} style={{ height: runner + 16 }}>
+            <span className="race-flag">🏁</span>
+            <span
+              className={`race-runner ${who === 'me' && hop ? 'hop' : ''}`}
+              style={{ transform: `translateX(${pos(who === 'me' ? me : monster)}px)`, width: runner, height: runner }}
+            >
+              {who === 'me' ? (
+                <Buddy character={child.avatar} outfit={child.outfit} size={runner} mood={end === 'lose' ? 'happy' : 'cheer'} />
+              ) : (
+                <span style={{ fontSize: runner * 0.85, lineHeight: 1 }}>👾</span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+      {end ? (
+        <div className={`race-end ${end}`} data-race-end={end}>
+          <span className="race-end-emoji">{end === 'win' ? '🏆' : '👾'}</span>
+          <p>{ui(end === 'win' ? 'raceWin' : 'raceLose', lang)}</p>
+        </div>
+      ) : (
+        <>
+          <button type="button" className="prompt-bubble mg-ask" onClick={() => speak(round.ask, 'en', rate)} data-ask>
+            <span className="speaker">🔊</span>
+            <span className="prompt-text">{round.ask}</span>
+          </button>
+          <div className="race-cards" key={index} data-answer={round.word}>
+            {round.balloons.map((b) => (
+              <button
+                type="button"
+                key={b.word}
+                className={`race-card ${wrong === b.word ? 'wrong' : ''}`}
+                style={{ width: card, height: card, background: b.emoji || b.art || b.digit ? '#fff' : PALETTE[b.color].fill }}
+                onClick={() => tap(b)}
+                data-choice={b.word}
+              >
+                {b.digit ? (
+                  <span className="race-digit" style={{ fontSize: card * 0.5 }}>
+                    {b.digit}
+                  </span>
+                ) : (
+                  (b.emoji || b.art) && <Picture emoji={b.emoji} art={b.art} size={card * 0.66} />
+                )}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }

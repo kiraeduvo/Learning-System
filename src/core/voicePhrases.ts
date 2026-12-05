@@ -135,6 +135,7 @@ export function voicePhraseList(): string[] {
   for (const t of storyPhrases()) add(t)
   // 小游戏（翻牌配对；戳气球用的句子上面都有了）
   add('Find two the same!')
+  add('Ready, go!')
   for (const p of PRAISE.en) add(p)
   add(ui('micNotWorking', 'en'))
   return [...out.values()]

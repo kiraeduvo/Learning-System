@@ -272,6 +272,9 @@ type UiKey =
   | 'miniGames'
   | 'memoryGame'
   | 'balloonGame'
+  | 'raceGame'
+  | 'raceWin'
+  | 'raceLose'
   | 'stickers'
   | 'games'
   | 'doneForToday'
@@ -323,6 +326,9 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   miniGames: { zh: '小游戏', ms: 'Permainan', en: 'Games' },
   memoryGame: { zh: '翻牌配对', ms: 'Padankan kad', en: 'Memory match' },
   balloonGame: { zh: '戳气球', ms: 'Pecahkan belon', en: 'Pop the balloon' },
+  raceGame: { zh: '跟怪兽赛跑', ms: 'Lumba dengan raksasa', en: 'Race the monster' },
+  raceWin: { zh: '你赢了！好棒！', ms: 'Kamu menang! Hebat!', en: 'You win! Great job!' },
+  raceLose: { zh: '怪兽先到了！差一点点，再来一次！', ms: 'Raksasa sampai dulu! Sikit lagi, cuba lagi!', en: 'The monster won this time. So close! Try again!' },
   play: { zh: '开始', ms: 'Main', en: 'Play' },
   stickers: { zh: '贴纸', ms: 'Pelekat', en: 'Stickers' },
   games: { zh: '游戏', ms: 'Permainan', en: 'Games' },

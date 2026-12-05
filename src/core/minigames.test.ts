@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { praise, PRAISE } from './i18n'
-import { balloonRounds, BALLOONS, BALLOON_ROUNDS, MEMORY_PAIRS, memoryDeck } from './minigames'
+import { balloonRounds, BALLOONS, BALLOON_ROUNDS, MEMORY_PAIRS, memoryDeck, RACE_STEPS, raceRounds } from './minigames'
 import { seededRng } from './rng'
 import { voiceKey, voicePhraseList, voiceSegments } from './voicePhrases'
 
@@ -43,5 +43,18 @@ describe('小游戏', () => {
     }
     for (const p of PRAISE.en) expect(allRecorded(p)).toBe(true)
     expect(praise('en')).toBeTruthy()
+  })
+
+  it('跟怪兽赛跑：题够多（答错不会用完）、三张图、一定有对的', () => {
+    const rng = seededRng(13)
+    for (let i = 0; i < 200; i++) {
+      const rounds = raceRounds(rng)
+      expect(rounds.length).toBeGreaterThan(RACE_STEPS)
+      for (const r of rounds) {
+        expect(r.balloons).toHaveLength(3)
+        expect(r.balloons.filter((b) => b.word === r.word)).toHaveLength(1)
+      }
+    }
+    expect(allRecorded('Ready, go!')).toBe(true)
   })
 })

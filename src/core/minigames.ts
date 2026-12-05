@@ -10,7 +10,7 @@ import { promptText } from './i18n'
 import { shuffle, type Rng } from './rng'
 import type { ColorName } from './types'
 
-export type MiniGameId = 'memory' | 'balloon'
+export type MiniGameId = 'memory' | 'balloon' | 'race'
 
 export const MEMORY_PAIRS = 4
 export const BALLOON_ROUNDS = 8
@@ -116,4 +116,21 @@ export function balloonRounds(rng: Rng, n = BALLOON_ROUNDS): BalloonRound[] {
     out.push(r)
   }
   return out
+}
+
+// ---------- 跟怪兽赛跑 ----------
+// 答对一题小伙伴跳一格；怪兽自己慢慢走。先到终点的赢。题目跟戳气球一样（颜色、动物、数字），三张图选一张。
+
+export const RACE_STEPS = 6
+/** 怪兽多久走一格（毫秒）：4 岁小孩通常一题 5 秒，大部分会赢 */
+export const MONSTER_STEP_MS = 7000
+export const RACE_WIN_BONUS = 3
+
+/** 赛跑的题：三张图（一定有对的那张） */
+export function raceRounds(rng: Rng, n = RACE_STEPS + 6): BalloonRound[] {
+  return balloonRounds(rng, n).map((r) => {
+    const right = r.balloons.find((b) => b.word === r.word)!
+    const others = r.balloons.filter((b) => b.word !== r.word).slice(0, 2)
+    return { ...r, balloons: shuffle(rng, [right, ...others]) }
+  })
 }

@@ -7,7 +7,7 @@ import { Chat } from './screens/Chat'
 import { STORY_BY_ID, type Story } from './core/stories'
 import { BoxShop } from './screens/BoxShop'
 import { StoryList } from './screens/StoryList'
-import { BalloonGame, MemoryGame, MiniGameList } from './screens/MiniGames'
+import { BalloonGame, MemoryGame, MiniGameList, RaceGame } from './screens/MiniGames'
 import type { MiniGameId } from './core/minigames'
 import { StoryPlayer } from './screens/StoryPlayer'
 import { Home } from './screens/Home'
@@ -138,7 +138,7 @@ export default function App() {
     case 'minigames':
       return <MiniGameList onBack={home} onPick={startMiniGame} />
     case 'minigame': {
-      const Game = screen.id === 'memory' ? MemoryGame : BalloonGame
+      const Game = screen.id === 'memory' ? MemoryGame : screen.id === 'race' ? RaceGame : BalloonGame
       return (
         <Game
           key={screen.run}
