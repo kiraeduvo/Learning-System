@@ -130,7 +130,9 @@ const PREFERRED: Record<number, number[]> = {
 /** n 个东西可以怎么排（每一行几个）：最好看的先，再来是其他行数（平均分，前面的行多一个） */
 export function patternsFor(n: number): { rows: number[]; pref: number }[] {
   if (n <= 0) return [{ rows: [], pref: 1 }]
-  const out = [{ rows: PREFERRED[n] ?? [n], pref: 1 }]
+  // 10 个以上：像十格框，一行 5 个（13 = 5、5、3）
+  const fives = Array.from({ length: Math.ceil(n / 5) }, (_, i) => Math.min(5, n - i * 5))
+  const out = [{ rows: PREFERRED[n] ?? fives, pref: 1 }]
   for (let r = Math.ceil(n / 5); r <= Math.max(1, Math.ceil(n / 2)); r++) {
     const base = Math.floor(n / r)
     const extra = n % r

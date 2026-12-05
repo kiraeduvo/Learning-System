@@ -7,6 +7,7 @@ import { arithQuestion } from './games/arith'
 import { moreLessQuestion, sizeQuestion } from './games/compare'
 import { countQuestion } from './games/count'
 import { englishQuestion } from './games/english'
+import { englishGrammarQuestion } from './games/englishGrammar'
 import { englishTopicQuestion } from './games/englishTopics'
 import { matchQuestion } from './games/match'
 import { numeralQuestion } from './games/numeral'
@@ -19,7 +20,12 @@ import { traceQuestion } from './games/trace'
 
 export { numberOptions, OBJECTS, RECOLORABLE } from './games/common'
 
-function generateOnce(skill: SkillId, d: Difficulty, rng: Rng): Question {
+/** 出题的选项：speak = false 的话英文不用开口说，全部是听了以后点图 */
+export interface GenerateOptions {
+  speak?: boolean
+}
+
+function generateOnce(skill: SkillId, d: Difficulty, rng: Rng, speak: boolean): Question {
   switch (skill) {
     case 'count5':
     case 'count10':
@@ -50,11 +56,13 @@ function generateOnce(skill: SkillId, d: Difficulty, rng: Rng): Question {
       return positionQuestion(d, rng)
     case 'addition':
     case 'subtraction':
+    case 'addition20':
+    case 'subtraction20':
       return arithQuestion(skill, d, rng)
     case 'engWords':
     case 'engColors':
     case 'engNumbers':
-      return englishQuestion(skill, d, rng)
+      return englishQuestion(skill, d, rng, speak)
     case 'engAnimals':
     case 'engFruits':
     case 'engFood':
@@ -63,7 +71,10 @@ function generateOnce(skill: SkillId, d: Difficulty, rng: Rng): Question {
     case 'engBody':
     case 'engThings':
     case 'engNature':
-      return englishTopicQuestion(skill, d, rng)
+      return englishTopicQuestion(skill, d, rng, speak)
+    case 'engArticles':
+    case 'engPronouns':
+      return englishGrammarQuestion(skill, d, rng)
   }
 }
 
@@ -87,10 +98,11 @@ export function generateQuestion(
   d: Difficulty,
   rng: Rng,
   recent: readonly string[] = [],
+  { speak = true }: GenerateOptions = {},
 ): Question {
-  let q = generateOnce(skill, d, rng)
+  let q = generateOnce(skill, d, rng, speak)
   for (let i = 0; i < 12 && seenRecently(q, recent); i++) {
-    q = generateOnce(skill, d, rng)
+    q = generateOnce(skill, d, rng, speak)
   }
   return q
 }

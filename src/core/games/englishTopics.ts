@@ -5,19 +5,20 @@
 // 难度 2：跟着说（It's a dog. Can you say dog?），简单的字
 // 难度 3：回答问题（What's this? / 运动：What sport is this?），这个主题全部的字
 // 题目永远用英文读（voiceLang: 'en'）。
+// 家长区关掉「开口说英文」（speak = false）：每个难度都是听了以后点图，全部的字；难度 1 三张图，之后四张。
 
 import { pick, sample, shuffle, type Rng } from '../rng'
 import { easyTopicWords, findHow, TOPIC_WORDS, topicModel, topicThat, type TopicSkill } from '../englishWords'
 import type { Difficulty } from '../types'
-import type { SpeakChoice, SpeakQuestion } from './english'
+import { tapChoiceCount, type SpeakChoice, type SpeakQuestion } from './english'
 
 export type { TopicSkill }
 
 /** 难度 1 一次给几张图 */
 export const CHOICE_COUNT = 3
 
-export function englishTopicQuestion(skill: TopicSkill, d: Difficulty, rng: Rng): SpeakQuestion {
-  const mode: SpeakQuestion['mode'] = d === 1 ? 'choose' : d === 2 ? 'repeat' : 'answer'
+export function englishTopicQuestion(skill: TopicSkill, d: Difficulty, rng: Rng, speak = true): SpeakQuestion {
+  const mode: SpeakQuestion['mode'] = !speak || d === 1 ? 'choose' : d === 2 ? 'repeat' : 'answer'
   const all = TOPIC_WORDS[skill]
   const w = pick(rng, mode === 'repeat' ? easyTopicWords(skill) : all)
   const model = topicModel(w)
@@ -43,7 +44,7 @@ export function englishTopicQuestion(skill: TopicSkill, d: Difficulty, rng: Rng)
     const others = sample(
       rng,
       all.filter((o) => o.word !== w.word),
-      CHOICE_COUNT - 1,
+      (speak ? CHOICE_COUNT : tapChoiceCount(d)) - 1,
     )
     const choices: SpeakChoice[] = shuffle(rng, [w, ...others]).map((c) => ({
       word: c.word,

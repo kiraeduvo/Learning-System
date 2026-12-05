@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS: ChildSettings = {
   speechRate: 0.9,
   sound: true,
   unlockAll: false,
-  subject: 'math',
+  subject: 'english',
   music: true,
   musicInGames: true,
   musicVolume: 0.3,
@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS: ChildSettings = {
   chatHelp: true,
   naturalVoice: true,
   enVoice: null,
+  speakEnglish: false,
 }
 
 const CHAT_MODELS: ChatModel[] = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']
@@ -76,7 +77,7 @@ function normalizeChild(raw: unknown): ChildProfile | null {
       ...DEFAULT_SETTINGS,
       ...s,
       lang: LANGS.includes(s.lang as Lang) ? (s.lang as Lang) : DEFAULT_SETTINGS.lang,
-      subject: s.subject === 'english' ? 'english' : 'math',
+      subject: s.subject === 'math' ? 'math' : 'english',
       music: typeof s.music === 'boolean' ? s.music : DEFAULT_SETTINGS.music,
       musicInGames: typeof s.musicInGames === 'boolean' ? s.musicInGames : DEFAULT_SETTINGS.musicInGames,
       musicVolume:
@@ -88,6 +89,7 @@ function normalizeChild(raw: unknown): ChildProfile | null {
       chatDailyMinutes: num(s.chatDailyMinutes, 1, 120, DEFAULT_SETTINGS.chatDailyMinutes),
       chatHelp: typeof s.chatHelp === 'boolean' ? s.chatHelp : DEFAULT_SETTINGS.chatHelp,
       naturalVoice: typeof s.naturalVoice === 'boolean' ? s.naturalVoice : DEFAULT_SETTINGS.naturalVoice,
+      speakEnglish: typeof s.speakEnglish === 'boolean' ? s.speakEnglish : DEFAULT_SETTINGS.speakEnglish,
       enVoice: typeof s.enVoice === 'string' && s.enVoice.length > 0 && s.enVoice.length < 200 ? s.enVoice : null,
     },
     reward: c.reward && typeof c.reward.goalStars === 'number' ? c.reward : null,
@@ -107,10 +109,16 @@ export function normalizeData(raw: unknown): AppData | null {
   return { version: 1, activeChildId, children }
 }
 
+/** 打开 app 的时候主页先到英文（英文为主；数学切过去就有） */
+export function startOnEnglish(data: AppData): AppData {
+  return { ...data, children: data.children.map((c) => ({ ...c, settings: { ...c.settings, subject: 'english' } })) }
+}
+
 export async function loadData(): Promise<AppData> {
   try {
     const { value } = await Preferences.get({ key: KEY })
-    if (value) return normalizeData(JSON.parse(value)) ?? emptyData()
+    const data = value ? normalizeData(JSON.parse(value)) : null
+    if (data) return startOnEnglish(data)
   } catch {
     // 资料坏了就从头开始（家长可以用备份还原）
   }

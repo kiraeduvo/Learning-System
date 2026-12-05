@@ -33,9 +33,13 @@ export const SHAPE_WORDS: Record<ShapeKind, Record<Lang, string>> = {
 }
 
 const NUMBER_WORDS: Record<Lang, string[]> = {
-  zh: ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'],
-  ms: ['kosong', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan', 'sepuluh'],
-  en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+  zh: ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十'],
+  ms: ['kosong', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan', 'sepuluh',
+    'sebelas', 'dua belas', 'tiga belas', 'empat belas', 'lima belas', 'enam belas', 'tujuh belas', 'lapan belas',
+    'sembilan belas', 'dua puluh'],
+  en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'],
 }
 
 /** 数数时读的数字（中文 "两个" 不用，单独数数读 "一、二、三"） */
@@ -218,6 +222,8 @@ export function promptText(p: Prompt, lang: Lang): string {
       return p.how === 'are' ? `Where are the ${p.word}?` : `Where is the ${p.word}?`
     case 'enWhatSport':
       return 'What sport is this?'
+    case 'enSay':
+      return p.text
     case 'enHowMany':
       return `How many ${OBJECT_WORDS[p.kind].en[1]}?`
     case 'matchNumbers':

@@ -6,6 +6,7 @@
 // 测试会检查：游戏会说的每一句都在清单里，清单里的每一句都有录音档。
 
 import { EN_COLORS, EN_NOUNS, itIs, numberEnWord, type EnArticle } from './english'
+import { ARTICLE_ITEMS, articleOptions, orQuestion, PRONOUN_ASK, PRONOUN_ITEMS, WHO } from './games/englishGrammar'
 import { findHow, TOPIC_SKILLS, TOPIC_WORDS, topicModel, topicThat } from './englishWords'
 import { enTryAgain, PRAISE, promptText, ui } from './i18n'
 import type { ColorName, ObjectKind } from './types'
@@ -40,6 +41,11 @@ export function voiceSlug(key: string): string {
     .trim()
     .replace(/\s+/g, '-')
   return `${base}${end === '!' ? '_x' : end === '?' ? '_q' : ''}`
+}
+
+function permutations<T>(xs: T[]): T[][] {
+  if (xs.length <= 1) return [xs]
+  return xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map((rest) => [x, ...rest]))
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -87,6 +93,36 @@ export function voicePhraseList(): string[] {
       add(`${topicThat(w)}.`)
     }
   }
+  // 不开口说的时候：说出东西、颜色、数字也是听了以后点图
+  for (const kind of Object.keys(EN_NOUNS) as ObjectKind[]) {
+    const w = EN_NOUNS[kind].word
+    add(promptText({ key: 'enFind', word: w }, 'en'))
+    add(`That's ${article(w)} ${w}.`)
+  }
+  for (const color of Object.keys(EN_COLORS) as ColorName[]) {
+    add(promptText({ key: 'enFind', word: color, how: 'which' }, 'en'))
+    add(`That's ${color}.`)
+  }
+  for (let n = 1; n <= 10; n++) {
+    const word = numberEnWord(n).word
+    add(promptText({ key: 'enFind', word, how: 'which' }, 'en'))
+    add(`That's ${word}.`)
+  }
+  // 文法：a / an / the（图卡每一种排法都要录）
+  for (const it of ARTICLE_ITEMS) {
+    const right = `${it.article} ${it.noun}`
+    for (const d of [1, 2] as const) {
+      for (const order of permutations(articleOptions(it, d))) add(orQuestion(order.map((a) => `${a} ${it.noun}`)))
+    }
+    add(`It's ${right}!`)
+    add(`Listen: ${right}.`)
+  }
+  // 文法：I / you / we / they / he / she / it
+  for (const it of PRONOUN_ITEMS) {
+    add(PRONOUN_ASK[it.pronoun])
+    add(`${it.model}!`)
+  }
+  for (const w of Object.values(WHO)) add(`${w.that}.`)
   add(promptText({ key: 'enWhatIs' }, 'en'))
   add(promptText({ key: 'enWhatSport' }, 'en'))
   add(promptText({ key: 'enWhatColour' }, 'en'))

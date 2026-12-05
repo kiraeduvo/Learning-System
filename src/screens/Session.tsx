@@ -85,7 +85,7 @@ export function Session({
     if (!c || index >= plan.length) return
     const skill = plan[index]
     const d = c.progress[skill]?.difficulty ?? 1
-    const q = generateQuestion(skill, d, defaultRng, recent.current[skill] ?? [])
+    const q = generateQuestion(skill, d, defaultRng, recent.current[skill] ?? [], { speak: c.settings.speakEnglish })
     recent.current[skill] = [...(recent.current[skill] ?? []), repeatKey(q)].slice(-5)
     setQuestion(q)
     setMood('happy')

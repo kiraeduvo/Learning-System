@@ -5,8 +5,13 @@
 // 难度 3：回答问题，全部的字（数字到 10）
 // 题目永远用英文读（voiceLang: 'en'）。
 // 英文主题（动物、食物……）的题目在 englishTopics.ts，也用这个题型，多一种"听了以后点图"（choose）。
+//
+// 家长区关掉「开口说英文」（speak = false）：全部变成听了以后点图，不用麦克风——
+//   说出东西：Where is the cat?（难度 1 三张图、简单的字；难度 2–3 四张图、全部的字）
+//   颜色：Which one is red?（同一种东西、不同颜色）
+//   数字：Which one is three?（每张图画不一样多个）
 
-import { pick, randInt, type Rng } from '../rng'
+import { pick, randInt, sample, shuffle, type Rng } from '../rng'
 import { colorWord, EN_NOUNS, nounWord, numberEnWord } from '../english'
 import type { BaseQuestion, ColorName, Difficulty, Item, ObjectKind } from '../types'
 import { OBJECTS } from './common'
@@ -20,6 +25,11 @@ export interface SpeakChoice {
   art?: TopicArt
   /** 点错的时候说那一张是什么：That's a cat / That's milk / Those are noodles */
   that: string
+  /** 用 app 画的东西当图（说出东西、颜色、数字），count 是画几个 */
+  item?: Item
+  count?: number
+  /** 一直显示在图下面的字（文法题：a apple / an apple） */
+  label?: string
 }
 
 export interface SpeakQuestion extends BaseQuestion {
@@ -57,7 +67,90 @@ function article(word: string): string {
   return /^[aeiou]/.test(word) ? 'an' : 'a'
 }
 
-export function englishQuestion(skill: 'engWords' | 'engColors' | 'engNumbers', d: Difficulty, rng: Rng): SpeakQuestion {
+/** 不开口说的时候一次几张图：难度 1 三张，之后四张 */
+export const tapChoiceCount = (d: Difficulty) => (d === 1 ? 3 : 4)
+
+type EnSkill = 'engWords' | 'engColors' | 'engNumbers'
+
+/** 不开口说：听了以后点图 */
+function englishTapQuestion(skill: EnSkill, d: Difficulty, rng: Rng): SpeakQuestion {
+  const n = tapChoiceCount(d)
+  const base = { engine: 'speak' as const, skill, difficulty: d, voiceLang: 'en' as const, mode: 'choose' as const }
+
+  if (skill === 'engWords') {
+    const kinds = sample(rng, d === 1 ? EASY_NOUNS : OBJECTS, n)
+    const kind = kinds[0]
+    const w = nounWord(kind)
+    const choices: SpeakChoice[] = shuffle(rng, kinds).map((k) => {
+      const word = nounWord(k).word
+      return { word, emoji: '', item: { kind: k }, that: `That's ${article(word)} ${word}` }
+    })
+    return {
+      ...base,
+      signature: `engWords:choose:${kind}`,
+      prompt: { key: 'enFind', word: w.word },
+      item: { kind },
+      count: 1,
+      word: w.word,
+      model: `It's ${article(w.word)} ${w.word}`,
+      accept: w.accept,
+      choices,
+    }
+  }
+
+  if (skill === 'engColors') {
+    const colors = sample(rng, d === 1 ? EASY_COLORS : ALL_COLORS, n)
+    const color = colors[0]
+    const kind = pick(rng, COLOR_THINGS)
+    const choices: SpeakChoice[] = shuffle(rng, colors).map((c) => ({
+      word: c,
+      emoji: '',
+      item: { kind, color: c },
+      that: `That's ${c}`,
+    }))
+    return {
+      ...base,
+      signature: `engColors:choose:${color}`,
+      prompt: { key: 'enFind', word: color, how: 'which' },
+      item: { kind, color },
+      count: 1,
+      word: color,
+      model: `It's ${color}`,
+      accept: colorWord(color).accept,
+      choices,
+    }
+  }
+
+  // 数字：难度 1 是 1–3，难度 2 是 1–5，难度 3 是 1–10
+  const max = d === 1 ? 3 : d === 2 ? 5 : 10
+  const counts = sample(
+    rng,
+    Array.from({ length: max }, (_, i) => i + 1),
+    Math.min(n, max),
+  )
+  const count = counts[0]
+  const kind = pick(rng, OBJECTS)
+  const noun = EN_NOUNS[kind]
+  const w = numberEnWord(count)
+  const choices: SpeakChoice[] = shuffle(rng, counts).map((c) => {
+    const word = numberEnWord(c).word
+    return { word, emoji: '', item: { kind }, count: c, that: `That's ${word}` }
+  })
+  return {
+    ...base,
+    signature: `engNumbers:choose:${count}`,
+    prompt: { key: 'enFind', word: w.word, how: 'which' },
+    item: { kind },
+    count,
+    word: w.word,
+    model: `${cap(w.word)} ${count === 1 ? noun.word : noun.plural}`,
+    accept: w.accept,
+    choices,
+  }
+}
+
+export function englishQuestion(skill: EnSkill, d: Difficulty, rng: Rng, speak = true): SpeakQuestion {
+  if (!speak) return englishTapQuestion(skill, d, rng)
   const mode: SpeakQuestion['mode'] = d === 1 ? 'repeat' : 'answer'
   const base = { engine: 'speak' as const, skill, difficulty: d, voiceLang: 'en' as const, mode }
 

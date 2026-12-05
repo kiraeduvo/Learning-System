@@ -1,4 +1,7 @@
-// 10 以内加减法（Operasi Nombor：tambah dan tolak dalam lingkungan 10）
+// 10 以内加减法（Operasi Nombor：tambah dan tolak dalam lingkungan 10），还有 20 以内加减法
+//
+// 20 以内（addition20 / subtraction20，10 以内会了才开放）：总数 11–20，一样三个难度：
+//   难度 1 总数 11–15、有图、3 个答案；难度 2 总数 11–20、有图、4 个答案；难度 3 看算式（图先藏起来）、4 个答案。没有 0 的题。
 //
 // 跟学前常用的 CPA 教法一样，从具体、图像慢慢到抽象（算式）：
 //   难度 1：总数 5 以内。听故事（有两个苹果，再加一个……），每个东西都画出来，3 个答案选
@@ -32,12 +35,28 @@ export interface ArithQuestion extends BaseQuestion {
 }
 
 type Op = ArithQuestion['op']
+export type ArithSkill = 'addition' | 'subtraction' | 'addition20' | 'subtraction20'
+type Range = 10 | 20
+
+const opOf = (skill: ArithSkill): Op => (skill === 'addition' || skill === 'addition20' ? '+' : '-')
+const rangeOf = (skill: ArithSkill): Range => (skill === 'addition20' || skill === 'subtraction20' ? 20 : 10)
 
 /** 每个难度：总数（没有 0 的题）从几到几、答案选项最小是几 */
 export const ARITH_LEVELS: Record<Difficulty, { minTotal: number; maxTotal: number; optionMin: number }> = {
   1: { minTotal: 2, maxTotal: 5, optionMin: 1 },
   2: { minTotal: 4, maxTotal: 10, optionMin: 1 },
   3: { minTotal: 2, maxTotal: 10, optionMin: 0 },
+}
+
+/** 20 以内：总数都是 11–20（10 以内的已经会了） */
+export const ARITH20_LEVELS: Record<Difficulty, { minTotal: number; maxTotal: number; optionMin: number }> = {
+  1: { minTotal: 11, maxTotal: 15, optionMin: 1 },
+  2: { minTotal: 11, maxTotal: 20, optionMin: 1 },
+  3: { minTotal: 11, maxTotal: 20, optionMin: 1 },
+}
+
+export function arithLevels(range: Range) {
+  return range === 20 ? ARITH20_LEVELS : ARITH_LEVELS
 }
 
 /** 难度 3 有 0 的题大概占多少（加法：一边是 0；减法：拿走 0 个，或全部拿走） */
@@ -50,7 +69,8 @@ interface Pair {
 }
 
 /** 总数（加法 a + b、减法 a）的权重：太小的（1 + 1、2 − 1）少出；难度 2 主要练 6–10 */
-function totalWeight(d: Difficulty, total: number): number {
+function totalWeight(d: Difficulty, total: number, range: Range): number {
+  if (range === 20) return 1
   if (d === 1) return [0, 0, 0.1, 0.5, 1, 1.3][total]
   if (d === 2) return total === 4 ? 0.3 : total === 5 ? 0.5 : 1
   return total <= 5 ? [0, 0, 0.2, 0.4, 0.6, 0.8][total] : 1
@@ -67,8 +87,8 @@ function splitWeight(op: Op, d: Difficulty, a: number, b: number): number {
 }
 
 /** 所有可以出的 (a, b)（不包括有 0 的），连同权重。每个总数分到 totalWeight，再按拆法的权重分下去 */
-function pairsFor(op: Op, d: Difficulty): Pair[] {
-  const { minTotal, maxTotal } = ARITH_LEVELS[d]
+function pairsFor(op: Op, d: Difficulty, range: Range): Pair[] {
+  const { minTotal, maxTotal } = arithLevels(range)[d]
   const out: Pair[] = []
   for (let total = minTotal; total <= maxTotal; total++) {
     const splits: Pair[] = []
@@ -79,14 +99,19 @@ function pairsFor(op: Op, d: Difficulty): Pair[] {
       splits.push({ a, b, w: splitWeight(op, d, a, b) })
     }
     const sum = splits.reduce((acc, p) => acc + p.w, 0)
-    for (const p of splits) out.push({ ...p, w: (p.w / sum) * totalWeight(d, total) })
+    for (const p of splits) out.push({ ...p, w: (p.w / sum) * totalWeight(d, total, range) })
   }
   return out
 }
 
-const PAIRS: Record<Op, Record<Difficulty, Pair[]>> = {
-  '+': { 1: pairsFor('+', 1), 2: pairsFor('+', 2), 3: pairsFor('+', 3) },
-  '-': { 1: pairsFor('-', 1), 2: pairsFor('-', 2), 3: pairsFor('-', 3) },
+const pairsByLevel = (op: Op, range: Range): Record<Difficulty, Pair[]> => ({
+  1: pairsFor(op, 1, range),
+  2: pairsFor(op, 2, range),
+  3: pairsFor(op, 3, range),
+})
+const PAIRS: Record<Range, Record<Op, Record<Difficulty, Pair[]>>> = {
+  10: { '+': pairsByLevel('+', 10), '-': pairsByLevel('-', 10) },
+  20: { '+': pairsByLevel('+', 20), '-': pairsByLevel('-', 20) },
 }
 
 function weightedPick(rng: Rng, list: Pair[]): Pair {
@@ -107,21 +132,23 @@ function zeroPair(op: Op, rng: Rng): { a: number; b: number } {
   return first ? { a: n, b: 0 } : { a: n, b: n }
 }
 
-function pickNumbers(op: Op, d: Difficulty, rng: Rng): { a: number; b: number } {
-  if (d === 3 && rng() < ZERO_SHARE[op]) return zeroPair(op, rng)
-  const { a, b } = weightedPick(rng, PAIRS[op][d])
+function pickNumbers(op: Op, d: Difficulty, rng: Rng, range: Range): { a: number; b: number } {
+  if (range === 10 && d === 3 && rng() < ZERO_SHARE[op]) return zeroPair(op, rng)
+  const { a, b } = weightedPick(rng, PAIRS[range][op][d])
   return { a, b }
 }
 
 /** 答案选几个：难度 1 三个；难度 2 东西多（6 个以上）四个，不然三个；难度 3 四个 */
-export function optionCount(op: Op, d: Difficulty, a: number, b: number): number {
+export function optionCount(op: Op, d: Difficulty, a: number, b: number, range: Range = 10): number {
   if (d === 1) return 3
+  if (range === 20) return 4
   if (d === 3) return 4
   return (op === '+' ? a + b : a) >= 6 ? 4 : 3
 }
 
 /** 选项的范围：靠近答案；难度 1 不会太大（加法最多 6、减法最多 5），难度 3 才有 0 */
-export function optionRange(op: Op, d: Difficulty): { min: number; max: number } {
+export function optionRange(op: Op, d: Difficulty, range: Range = 10): { min: number; max: number } {
+  if (range === 20) return { min: ARITH20_LEVELS[d].optionMin, max: 20 }
   const max = d === 1 ? (op === '+' ? 6 : 5) : 10
   return { min: ARITH_LEVELS[d].optionMin, max }
 }
@@ -133,13 +160,14 @@ function pickItem(rng: Rng): { kind: ObjectKind; color?: ColorName } {
   return { kind }
 }
 
-export function arithQuestion(skill: 'addition' | 'subtraction', d: Difficulty, rng: Rng): ArithQuestion {
-  const op: Op = skill === 'addition' ? '+' : '-'
-  const { a, b } = pickNumbers(op, d, rng)
+export function arithQuestion(skill: ArithSkill, d: Difficulty, rng: Rng): ArithQuestion {
+  const op = opOf(skill)
+  const range = rangeOf(skill)
+  const { a, b } = pickNumbers(op, d, rng, range)
   const answer = op === '+' ? a + b : a - b
   const item = pickItem(rng)
-  const { min, max } = optionRange(op, d)
-  const options = numberOptions(rng, answer, optionCount(op, d, a, b), min, max)
+  const { min, max } = optionRange(op, d, range)
+  const options = numberOptions(rng, answer, optionCount(op, d, a, b, range), min, max)
   const story = d < 3
   const prompt: Prompt = story
     ? { key: op === '+' ? 'addStory' : 'subStory', a, b, kind: item.kind }

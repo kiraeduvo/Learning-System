@@ -40,6 +40,16 @@ const listenIcon = (emojis: (string | undefined)[]) => (emojis.includes(EAR) ? '
 
 // ---------- 听了以后点图：排版（纯计算，方便测试） ----------
 
+/** 一张图卡里画 n 个东西（数字题）：排成差不多正方形，东西的大小 */
+export function itemGrid(n: number, box: number): { cols: number; size: number } {
+  const cols = Math.ceil(Math.sqrt(Math.max(1, n)))
+  const rows = Math.ceil(Math.max(1, n) / cols)
+  return { cols, size: Math.floor((box / Math.max(cols, rows)) * 0.9) }
+}
+
+/** 几个 emoji 拼成一张图（🐻🧒）就画小一点 */
+const emojiCount = (s: string) => Array.from(s.replace(/\uFE0F/g, '')).length
+
 export const CHOOSE_SPACING = {
   /** 图卡之间、图卡和 👂 按钮之间 */
   gap: 16,
@@ -171,6 +181,7 @@ function ChooseGame({ q, say, onSolved }: EngineProps<SpeakQuestion>) {
           const right = c.word === q.word
           const classes = [
             'speak-choice',
+            c.label ? 'with-label' : '',
             tried.includes(c.word) ? 'tried' : '',
             shake?.word === c.word ? (shake.n % 2 ? 'shake-a' : 'shake-b') : '',
             solved && right ? 'right' : '',
@@ -190,13 +201,23 @@ function ChooseGame({ q, say, onSolved }: EngineProps<SpeakQuestion>) {
                 aria-label={c.word}
               >
                 {c.art ? (
-                  <TopicArtView kind={c.art} size={Math.round(card * 0.66)} />
+                  <TopicArtView kind={c.art} size={Math.round(card * (c.label ? 0.5 : 0.66))} />
+                ) : c.item ? (
+                  <ChoiceItems item={c.item} n={c.count ?? 1} box={Math.round(card * 0.72)} />
                 ) : (
-                  <span className="speak-emoji" style={{ fontSize: Math.round(card * 0.56) }} aria-hidden="true">
+                  <span
+                    className="speak-emoji"
+                    style={{ fontSize: Math.round((card * (c.label ? 0.42 : 0.56)) / Math.max(1, emojiCount(c.emoji) * 0.7)) }}
+                    aria-hidden="true"
+                  >
                     {c.emoji}
                   </span>
                 )}
-                {showLabel && (
+                {c.label ? (
+                  <span className="speak-choice-label" style={{ fontSize: Math.round(Math.max(20, Math.min(40, card * 0.17))) }}>
+                    {c.label}
+                  </span>
+                ) : showLabel && (
                   <span className="speak-choice-word" style={{ fontSize: label }}>
                     {c.word}
                   </span>
@@ -217,6 +238,18 @@ function ChooseGame({ q, say, onSolved }: EngineProps<SpeakQuestion>) {
         {listenIcon(choices.map((c) => c.emoji))}
       </button>
     </div>
+  )
+}
+
+/** 图卡里画 n 个一样的东西 */
+function ChoiceItems({ item, n, box }: { item: SpeakChoice['item'] & object; n: number; box: number }) {
+  const { cols, size } = itemGrid(n, box)
+  return (
+    <span className="speak-items" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)` }} aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => (
+        <ItemArt key={i} item={item} size={size} />
+      ))}
+    </span>
   )
 }
 

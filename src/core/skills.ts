@@ -34,6 +34,8 @@ export interface SkillDef {
     | 'position'
     | 'addition'
     | 'subtraction'
+    | 'addition20'
+    | 'subtraction20'
     | 'engWords'
     | 'engColors'
     | 'engNumbers'
@@ -45,6 +47,8 @@ export interface SkillDef {
     | 'engBody'
     | 'engThings'
     | 'engNature'
+    | 'engArticles'
+    | 'engPronouns'
   /** 每次练习最多出几题（比较花时间的题型） */
   maxPerSession?: number
   /** 科目（没写是数学） */
@@ -128,6 +132,22 @@ export const SKILLS: SkillDef[] = [
     nameZh: '减法（10 以内）',
     icon: 'subtraction',
   },
+  {
+    id: 'addition20',
+    strand: 'operasiNombor',
+    age: 5,
+    prerequisites: ['addition'],
+    nameZh: '加法（20 以内）',
+    icon: 'addition20',
+  },
+  {
+    id: 'subtraction20',
+    strand: 'operasiNombor',
+    age: 5,
+    prerequisites: ['subtraction', 'addition20'],
+    nameZh: '减法（20 以内）',
+    icon: 'subtraction20',
+  },
   { id: 'count10', strand: 'konsepNombor', age: 5, prerequisites: ['count5'], nameZh: '数数 1–10', icon: 'count' },
   {
     id: 'numeral10',
@@ -183,6 +203,9 @@ export const SKILLS: SkillDef[] = [
   { id: 'engBody', strand: 'english', age: 4, prerequisites: ['engAnimals'], nameZh: '英文：身体', icon: 'engBody', subject: 'english' },
   { id: 'engThings', strand: 'english', age: 4, prerequisites: ['engFood'], nameZh: '英文：日常东西', icon: 'engThings', subject: 'english' },
   { id: 'engNature', strand: 'english', age: 4, prerequisites: ['engThings'], nameZh: '英文：大自然', icon: 'engNature', subject: 'english' },
+  // 英文文法（听了以后点图）
+  { id: 'engArticles', strand: 'english', age: 4, prerequisites: ['engAnimals'], nameZh: '英文：a / an / the', icon: 'engArticles', subject: 'english' },
+  { id: 'engPronouns', strand: 'english', age: 4, prerequisites: ['engAnimals'], nameZh: '英文：he / she / they…', icon: 'engPronouns', subject: 'english' },
 ]
 
 /** 这个技能是哪一科 */

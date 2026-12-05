@@ -20,6 +20,8 @@ export type SkillId =
   | 'position'
   | 'addition'
   | 'subtraction'
+  | 'addition20'
+  | 'subtraction20'
   | 'engWords'
   | 'engColors'
   | 'engNumbers'
@@ -31,6 +33,8 @@ export type SkillId =
   | 'engBody'
   | 'engThings'
   | 'engNature'
+  | 'engArticles'
+  | 'engPronouns'
 
 export type Difficulty = 1 | 2 | 3
 
@@ -102,6 +106,8 @@ export type Prompt =
   /** 听了以后点图：Where is the dog? / Where are the noodles?（are）/ Which one is football?（which） */
   | { key: 'enFind'; word: string; how?: 'which' | 'are' }
   | { key: 'enWhatSport' }
+  /** 英文的一句话（文法题：A apple, or an apple? / Where is he?） */
+  | { key: 'enSay'; text: string }
 
 export interface BaseQuestion {
   skill: SkillId
@@ -231,6 +237,8 @@ export interface ChildSettings {
   naturalVoice: boolean
   /** 英文用手机的哪一个语音（名字；null = 手机默认的） */
   enVoice: string | null
+  /** 英文要孩子开口说（用麦克风）；关掉的话英文全部是听了以后点图 */
+  speakEnglish: boolean
 }
 
 /** AI 聊天的模型（Claude） */

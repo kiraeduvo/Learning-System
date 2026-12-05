@@ -65,7 +65,7 @@ function checkQuestion(q: Question) {
     case 'arith': {
       expect(q.answer).toBe(q.op === '+' ? q.a + q.b : q.a - q.b)
       expect(q.answer).toBeGreaterThanOrEqual(0)
-      expect(q.answer).toBeLessThanOrEqual(10)
+      expect(q.answer).toBeLessThanOrEqual(q.skill.endsWith('20') ? 20 : 10)
       expect(q.options.filter((v) => v === q.answer).length).toBe(1)
       expect(new Set(q.options).size).toBe(q.options.length)
       break

@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { englishQuestion } from './games/english'
+import { englishGrammarQuestion } from './games/englishGrammar'
 import { englishTopicQuestion } from './games/englishTopics'
 import { TOPIC_SKILLS } from './englishWords'
 import { enTryAgain, PRAISE, promptText } from './i18n'
@@ -15,7 +16,8 @@ const DIFFS: Difficulty[] = [1, 2, 3]
 /** 一题里 app 会用英文说的每一句话 */
 function utterances(q: SpeakQuestion): string[] {
   const question = promptText(q.prompt, 'en')
-  const out = [question, `${q.model}!`, `${q.model}.`, enTryAgain(q.word)]
+  // 点图的题只说题目、点对的句子（It's a dog!）、点错的时候那一张是什么；要开口说的才有示范、再试一次
+  const out = q.mode === 'choose' ? [question, `${q.model}!`] : [question, `${q.model}!`, `${q.model}.`, enTryAgain(q.word)]
   for (const c of q.choices ?? []) out.push(`${c.that}. ${question}`)
   return out
 }
@@ -38,13 +40,19 @@ describe('录好的英文句子', () => {
       for (const u of utterances(q)) for (const seg of voiceSegments(u)) if (!have.has(voiceKey(seg))) missing.add(seg)
     }
     for (const d of DIFFS) {
-      for (const skill of ['engWords', 'engColors', 'engNumbers'] as const) {
-        const rng = seededRng(d * 7 + skill.length)
-        for (let i = 0; i < 400; i++) check(englishQuestion(skill, d, rng))
+      for (const speak of [true, false]) {
+        for (const skill of ['engWords', 'engColors', 'engNumbers'] as const) {
+          const rng = seededRng(d * 7 + skill.length)
+          for (let i = 0; i < 400; i++) check(englishQuestion(skill, d, rng, speak))
+        }
+        for (const skill of TOPIC_SKILLS) {
+          const rng = seededRng(d * 13 + skill.length)
+          for (let i = 0; i < 300; i++) check(englishTopicQuestion(skill, d, rng, speak))
+        }
       }
-      for (const skill of TOPIC_SKILLS) {
-        const rng = seededRng(d * 13 + skill.length)
-        for (let i = 0; i < 300; i++) check(englishTopicQuestion(skill, d, rng))
+      for (const skill of ['engArticles', 'engPronouns'] as const) {
+        const rng = seededRng(d * 17 + skill.length)
+        for (let i = 0; i < 400; i++) check(englishGrammarQuestion(skill, d, rng))
       }
     }
     for (const p of PRAISE.en) if (!have.has(voiceKey(p))) missing.add(p)

@@ -113,11 +113,15 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
       )
     case 'addition':
     case 'subtraction':
+    case 'addition20':
+    case 'subtraction20': {
+      const text = { addition: '1+2', subtraction: '3−1', addition20: '9+6', subtraction20: '15−7' }[skill.icon]
       return (
-        <span className="skill-icon numeral-icon" style={{ fontSize: s * 0.3 }}>
-          {skill.icon === 'addition' ? '1+2' : '3−1'}
+        <span className="skill-icon numeral-icon" style={{ fontSize: s * (text.length > 4 ? 0.24 : 0.3) }}>
+          {text}
         </span>
       )
+    }
     case 'engWords':
       return (
         <span className="skill-icon column">
@@ -154,7 +158,9 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
     case 'engSports':
     case 'engBody':
     case 'engThings':
-    case 'engNature': {
+    case 'engNature':
+    case 'engArticles':
+    case 'engPronouns': {
       const icon = {
         engAnimals: ['🐶', 'dog'],
         engFruits: ['🍌', 'banana'],
@@ -164,6 +170,8 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
         engBody: ['👃', 'nose'],
         engThings: ['🎒', 'bag'],
         engNature: ['☀️', 'sun'],
+        engArticles: ['🍎', 'an apple'],
+        engPronouns: ['👧', 'she'],
       }[skill.icon]
       return (
         <span className="skill-icon column">

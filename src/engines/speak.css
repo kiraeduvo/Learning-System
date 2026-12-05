@@ -355,3 +355,34 @@
     transform: translateX(6px);
   }
 }
+
+/* 文法题：图下面一直写着 a apple / an apple（上下排） */
+.speak-choice.with-label {
+  flex-direction: column;
+  gap: 6%;
+}
+.speak-choice-label {
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.speak-choice.right .speak-choice-label {
+  color: #2e9e4c;
+}
+.speak-choice.tried .speak-choice-label {
+  opacity: 0.55;
+}
+
+/* 数字题、说出东西、颜色：图卡里画 app 的东西（数字题画好几个） */
+.speak-items {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  margin-bottom: 9%;
+  pointer-events: none;
+}
+.speak-choice.tried .speak-items {
+  opacity: 0.55;
+}

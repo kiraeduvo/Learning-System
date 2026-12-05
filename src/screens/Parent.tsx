@@ -191,6 +191,14 @@ function EnglishVoiceSection({
   return (
     <Section title="英文的声音">
       <Toggle
+        label="要孩子开口说英文（用麦克风）"
+        on={s.speakEnglish}
+        onChange={(speakEnglish) => set({ speakEnglish })}
+      />
+      <p className="hint">
+        关掉（默认）：英文全部是「听一听，点出来」，不用麦克风。打开：难度 2 跟着说、难度 3 自己说（手机要听得懂孩子说的英文）。
+      </p>
+      <Toggle
         label="英文课用录好的自然声音（推荐）"
         on={s.naturalVoice}
         onChange={(naturalVoice) => set({ naturalVoice })}
