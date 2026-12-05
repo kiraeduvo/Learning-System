@@ -19,6 +19,7 @@ import { SkillIcon } from '../ui/SkillIcon'
 import { ParentGate } from './ParentGate'
 import { hasUnseenOutfits } from './Wardrobe'
 import './chat.css'
+import './map.css'
 
 let greeted = false
 
@@ -35,6 +36,7 @@ export function limitReached(child: ChildProfile): boolean {
 export function Home({
   onPlay,
   onChat,
+  onMap,
   onStickers,
   onWardrobe,
   onParent,
@@ -42,6 +44,7 @@ export function Home({
 }: {
   onPlay: (focusSkill?: SkillId) => void
   onChat: () => void
+  onMap: () => void
   onStickers: () => void
   onWardrobe: () => void
   onParent: () => void
@@ -146,6 +149,19 @@ export function Home({
           <button type="button" className={`play-btn ${done ? 'disabled' : ''}`} onClick={() => play()}>
             <span className="play-tri">▶</span>
             <span>{ui('play', lang)}</span>
+          </button>
+          <button
+            type="button"
+            className="map-btn"
+            onClick={() => {
+              sfx.unlock()
+              sfx.tap()
+              onMap()
+            }}
+            data-map
+          >
+            <span className="map-btn-emoji">🗺️</span>
+            <span>{ui('adventure', lang)}</span>
           </button>
           {done && <p className="done-note">{ui('doneForToday', lang)}</p>}
           {reward && (

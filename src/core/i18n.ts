@@ -251,6 +251,14 @@ type UiKey =
   | 'letsCountTogether'
   | 'hello'
   | 'play'
+  | 'adventure'
+  | 'levelN'
+  | 'levelClear'
+  | 'levelTryAgain'
+  | 'nextLevel'
+  | 'map'
+  | 'levelLocked'
+  | 'mapDone'
   | 'stickers'
   | 'games'
   | 'doneForToday'
@@ -276,7 +284,15 @@ type UiKey =
 const UI: Record<UiKey, Record<Lang, string>> = {
   tryAgain: { zh: '再试一次', ms: 'Cuba lagi', en: 'Try again' },
   letsCountTogether: { zh: '我们一起数一数', ms: 'Jom kira bersama', en: "Let's count together" },
-  hello: { zh: '你好，{name}！我们来玩数学吧！', ms: 'Hai {name}! Jom main matematik!', en: "Hi {name}! Let's play maths!" },
+  hello: { zh: '你好，{name}！我们来学习吧！', ms: 'Hai {name}! Jom belajar!', en: "Hi {name}! Let's learn!" },
+  adventure: { zh: '闯关', ms: 'Pengembaraan', en: 'Adventure' },
+  levelN: { zh: '第 {n} 关', ms: 'Tahap {n}', en: 'Level {n}' },
+  levelClear: { zh: '第 {n} 关过关了！', ms: 'Tahap {n} lulus!', en: 'Level {n} clear!' },
+  levelTryAgain: { zh: '还差一点点，再试一次！', ms: 'Sikit lagi, cuba sekali lagi!', en: 'Almost! Try again!' },
+  nextLevel: { zh: '下一关', ms: 'Tahap seterusnya', en: 'Next level' },
+  map: { zh: '地图', ms: 'Peta', en: 'Map' },
+  levelLocked: { zh: '先过前面的关哦！', ms: 'Lulus tahap sebelum ini dulu!', en: 'Finish the level before it first!' },
+  mapDone: { zh: '全部过关了，好棒！', ms: 'Semua tahap lulus, hebat!', en: 'All levels clear. Amazing!' },
   play: { zh: '开始', ms: 'Main', en: 'Play' },
   stickers: { zh: '贴纸', ms: 'Pelekat', en: 'Stickers' },
   games: { zh: '游戏', ms: 'Permainan', en: 'Games' },

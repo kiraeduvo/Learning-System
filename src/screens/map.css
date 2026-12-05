@@ -1,0 +1,218 @@
+/* 闯关地图 */
+
+.map-screen {
+  gap: 8px;
+}
+.map-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.map-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: 0 3px 0 var(--line);
+}
+.map-tab {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+}
+.map-tab.on.english {
+  background: #4a90e2;
+  color: #fff;
+}
+.map-tab.on.math {
+  background: var(--primary);
+  color: #fff;
+}
+.map-done {
+  margin: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+.map-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: var(--radius);
+  -webkit-overflow-scrolling: touch;
+}
+.map-board {
+  position: relative;
+  margin: 0 auto;
+}
+.map-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 28px;
+  opacity: 0.95;
+}
+.map-band + .map-band {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.map-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0 14px;
+  padding: 6px 16px 6px 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+}
+.map-banner-emoji {
+  font-size: 30px;
+  line-height: 1;
+}
+.map-path {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.map-path path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 18;
+  stroke-linecap: round;
+  stroke-dasharray: 2 26;
+  opacity: 0.95;
+}
+.map-spot {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+}
+.map-node {
+  position: relative;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 5px solid #ffc93c;
+  box-shadow: 0 6px 0 #e2a400;
+}
+.map-node:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #e2a400;
+}
+.map-node.open {
+  border-color: var(--primary);
+  box-shadow: 0 6px 0 var(--primary-dark);
+}
+.map-node.locked {
+  background: #e8e1d6;
+  border-color: #d5ccbf;
+  box-shadow: 0 6px 0 #c4b9aa;
+}
+.map-node.crown.done,
+.map-node.crown.open {
+  border-color: #b57cf2;
+  box-shadow: 0 6px 0 #8d55cc;
+}
+.map-node.now {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.map-node.shake {
+  animation: shake 0.45s;
+}
+.map-icon {
+  transform: scale(0.9);
+  display: flex;
+  pointer-events: none;
+}
+.map-num {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-lock {
+  font-size: 30px;
+  opacity: 0.7;
+}
+.map-crown {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  transform: translateX(-50%);
+  font-size: 30px;
+  z-index: 1;
+  pointer-events: none;
+}
+.map-stars {
+  position: absolute;
+  left: 50%;
+  top: 82px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  pointer-events: none;
+}
+.map-buddy {
+  position: absolute;
+  top: -6px;
+  pointer-events: none;
+  animation: bob 2.4s ease-in-out infinite;
+}
+.map-buddy.right {
+  left: 84px;
+}
+.map-buddy.left {
+  right: 84px;
+}
+
+/* 主页的闯关按钮 */
+.map-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  background: #4a90e2;
+  border-radius: 999px;
+  padding: 10px 30px 10px 22px;
+  box-shadow: 0 6px 0 #2f6fbd;
+}
+.map-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #2f6fbd;
+}
+.map-btn-emoji {
+  font-size: 32px;
+  line-height: 1;
+}
+
+/* 过关画面 */
+.level-stars {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.level-stars .mid {
+  transform: translateY(-14px);
+}

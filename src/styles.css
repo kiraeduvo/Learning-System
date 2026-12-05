@@ -316,6 +316,10 @@ textarea {
 .home.landscape .hero {
   flex: 0 0 42%;
 }
+/* 横的时候游戏区要跟画面一样高（自己滑），不然会盖到上面 */
+.home.landscape .games {
+  align-self: stretch;
+}
 .mascot-btn {
   animation: bob 3s ease-in-out infinite;
 }

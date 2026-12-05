@@ -5,6 +5,7 @@ import { dateKey } from '../core/dates'
 import { generateQuestion, repeatKey } from '../core/generators'
 import { praise, promptText } from '../core/i18n'
 import { applyResult, planSession } from '../core/learning'
+import { LEVEL_QUESTIONS, nextLevel, starsFor, type LevelDef } from '../core/levels'
 import { defaultRng } from '../core/rng'
 import { pickNewSticker, type StickerDef } from '../core/stickers'
 import type { ChildProfile, Lang, Question, SkillId } from '../core/types'
@@ -29,14 +30,19 @@ export interface SessionSummary {
   allCollected: boolean
   rewardReached: { goal: number; label: string } | null
   focusSkill?: SkillId
+  /** 闯关：这一关、这次几颗星（0 = 没做完）、下一关 */
+  level?: { def: LevelDef; stars: number; firstClear: boolean; next: LevelDef | null }
 }
 
 export function Session({
   focusSkill,
+  level,
   onDone,
   onExit,
 }: {
   focusSkill?: SkillId
+  /** 闯关：固定这个游戏、这个难度，5 题 */
+  level?: LevelDef
   onDone: (s: SessionSummary) => void
   onExit: () => void
 }) {
@@ -49,7 +55,9 @@ export function Session({
   // 开始时安排好要练哪些技能（之后不再变）
   const plan = useMemo(
     () =>
-      child
+      level
+        ? Array.from({ length: LEVEL_QUESTIONS }, () => level.skill)
+        : child
         ? planSession(child.progress, {
             questionsPerSession: child.settings.questionsPerSession,
             unlockAll: child.settings.unlockAll,
@@ -84,7 +92,7 @@ export function Session({
     const c = childRef.current
     if (!c || index >= plan.length) return
     const skill = plan[index]
-    const d = c.progress[skill]?.difficulty ?? 1
+    const d = level?.difficulty ?? c.progress[skill]?.difficulty ?? 1
     const q = generateQuestion(skill, d, defaultRng, recent.current[skill] ?? [], { speak: c.settings.speakEnglish })
     recent.current[skill] = [...(recent.current[skill] ?? []), repeatKey(q)].slice(-5)
     setQuestion(q)
@@ -120,8 +128,12 @@ export function Session({
         if (before < c.reward.goalStars && after >= c.reward.goalStars)
           rewardReached = { goal: c.reward.goalStars, label: c.reward.label }
       }
+      const levelStars = level && fullSession ? starsFor(firstTry, plan.length) : 0
+      const firstClear = !!level && levelStars > 0 && !(c.levels[level.id] > 0)
       updateChild((ch) => ({
         ...ch,
+        levels:
+          level && levelStars > (ch.levels[level.id] ?? 0) ? { ...ch.levels, [level.id]: levelStars } : ch.levels,
         stickers: sticker ? [...ch.stickers, sticker.id] : ch.stickers,
         sessions: [
           ...ch.sessions,
@@ -141,9 +153,10 @@ export function Session({
         allCollected: fullSession && !sticker,
         rewardReached,
         focusSkill,
+        ...(level ? { level: { def: level, stars: levelStars, firstClear, next: nextLevel(level) } } : {}),
       })
     },
-    [plan, updateChild, onDone, focusSkill],
+    [plan, updateChild, onDone, focusSkill, level],
   )
 
   const onSolved = useCallback(

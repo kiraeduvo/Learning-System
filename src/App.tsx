@@ -1,9 +1,11 @@
 import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
+import type { LevelDef } from './core/levels'
 import type { SkillId } from './core/types'
 import { Chat } from './screens/Chat'
 import { Home } from './screens/Home'
+import { MapScreen } from './screens/MapScreen'
 import { Parent } from './screens/Parent'
 import { PickChild } from './screens/PickChild'
 import { Reward } from './screens/Reward'
@@ -17,7 +19,8 @@ import { useStore } from './state/store'
 
 type Screen =
   | { name: 'home' }
-  | { name: 'session'; focusSkill?: SkillId; run: number }
+  | { name: 'session'; focusSkill?: SkillId; level?: LevelDef; run: number }
+  | { name: 'map' }
   | { name: 'chat'; run: number }
   /** chat：聊天的奖励（"再玩一次"是再聊一次） */
   | { name: 'reward'; summary: SessionSummary; chat?: { canAgain: boolean } }
@@ -54,10 +57,13 @@ export default function App() {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
     const sub = CapApp.addListener('backButton', () => {
-      if (screenRef.current.name === 'home') void CapApp.minimizeApp()
+      const s = screenRef.current
+      if (s.name === 'home') void CapApp.minimizeApp()
       else {
         stopSpeaking()
-        setScreen({ name: 'home' })
+        // 闯关的时候回地图
+        const fromLevel = (s.name === 'session' && s.level) || (s.name === 'reward' && s.summary.level)
+        setScreen(fromLevel ? { name: 'map' } : { name: 'home' })
       }
     })
     return () => {
@@ -68,6 +74,8 @@ export default function App() {
   if (!child) return <Setup />
 
   const startSession = (focusSkill?: SkillId) => setScreen({ name: 'session', focusSkill, run: ++runs.current })
+  const startLevel = (level: LevelDef) => setScreen({ name: 'session', level, run: ++runs.current })
+  const map = () => setScreen({ name: 'map' })
   const startChat = () => setScreen({ name: 'chat', run: ++runs.current })
   const home = () => setScreen({ name: 'home' })
 
@@ -79,7 +87,8 @@ export default function App() {
         <Session
           key={screen.run}
           focusSkill={screen.focusSkill}
-          onExit={home}
+          level={screen.level}
+          onExit={screen.level ? map : home}
           onDone={(summary) => setScreen({ name: 'reward', summary })}
         />
       )
@@ -91,15 +100,26 @@ export default function App() {
           onDone={(summary, canAgain) => setScreen({ name: 'reward', summary, chat: { canAgain } })}
         />
       )
-    case 'reward':
+    case 'reward': {
+      const lv = screen.summary.level
       return (
         <Reward
           summary={screen.summary}
           canAgain={screen.chat?.canAgain}
-          onAgain={() => (screen.chat ? startChat() : startSession(screen.summary.focusSkill))}
+          onAgain={() =>
+            screen.chat
+              ? startChat()
+              : lv
+              ? startLevel(lv.stars > 0 && lv.next ? lv.next : lv.def)
+              : startSession(screen.summary.focusSkill)
+          }
           onHome={home}
+          onMap={lv ? map : undefined}
         />
       )
+    }
+    case 'map':
+      return <MapScreen onBack={home} onPlayLevel={startLevel} />
     case 'wardrobe':
       return <Wardrobe onBack={home} />
     case 'stickers':
@@ -111,6 +131,7 @@ export default function App() {
         <Home
           onPlay={startSession}
           onChat={startChat}
+          onMap={map}
           onStickers={() => setScreen({ name: 'stickers' })}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}

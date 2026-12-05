@@ -12,18 +12,23 @@ import { ItemPicture } from '../ui/outfitArt'
 import { limitReached } from './Home'
 import type { SessionSummary } from './Session'
 import './wardrobe.css'
+import './map.css'
 
 export function Reward({
   summary,
   canAgain: canAgainProp,
   onAgain,
   onHome,
+  onMap,
 }: {
   summary: SessionSummary
   /** 可不可以再玩一次（没给就看今天练习的次数） */
   canAgain?: boolean
+  /** 闯关：过了就是下一关，没过就是再试这一关 */
   onAgain: () => void
   onHome: () => void
+  /** 闯关：回地图 */
+  onMap?: () => void
 }) {
   const { child } = useStore()
   const lang = child?.settings.lang ?? 'zh'
@@ -33,7 +38,10 @@ export function Reward({
 
   useEffect(() => {
     sfx.win()
-    const lines = [ui('sessionStars', lang, { n: summary.stars })]
+    const lv = summary.level
+    const lines = lv
+      ? [ui(lv.stars > 0 ? 'levelClear' : 'levelTryAgain', lang, { n: lv.def.number })]
+      : [ui('sessionStars', lang, { n: summary.stars })]
     if (summary.sticker) lines.push(ui('newSticker', lang))
     else if (summary.allCollected) lines.push(ui('allStickers', lang))
     if (newOutfits.length > 0) lines.push(outfitText('newOutfit', lang))
@@ -45,11 +53,28 @@ export function Reward({
 
   if (!child) return null
   const canAgain = canAgainProp ?? !limitReached(child)
+  const lv = summary.level
+  const passed = !!lv && lv.stars > 0
 
   return (
-    <div className="screen reward">
-      <Buddy character={child.avatar} outfit={child.outfit} size={150} mood="cheer" />
-      <h1 className="reward-title">{ui('sessionStars', lang, { n: summary.stars })}</h1>
+    <div className="screen reward" data-level-result={lv ? lv.stars : undefined}>
+      <Buddy character={child.avatar} outfit={child.outfit} size={150} mood={lv && !passed ? 'happy' : 'cheer'} />
+      <h1 className="reward-title">
+        {lv
+          ? ui(passed ? 'levelClear' : 'levelTryAgain', lang, { n: lv.def.number })
+          : ui('sessionStars', lang, { n: summary.stars })}
+      </h1>
+      {lv ? (
+        <div className="level-stars" aria-label="level stars">
+          {[1, 2, 3].map((s) => (
+            <span key={s} className={s === 2 ? 'mid' : ''}>
+              <span className="pop-star" style={{ animationDelay: `${0.25 * s}s`, display: 'inline-block' }}>
+                <StarIcon size={s === 2 ? 84 : 66} filled={s <= lv.stars} />
+              </span>
+            </span>
+          ))}
+        </div>
+      ) : (
       <div className="reward-stars">
         {Array.from({ length: Math.min(summary.stars, 12) }, (_, i) => (
           <span key={i} className="pop-star" style={{ animationDelay: `${0.15 * i}s` }}>
@@ -57,6 +82,7 @@ export function Reward({
           </span>
         ))}
       </div>
+      )}
       {(summary.sticker || newOutfits.length > 0) && (
         <div className={`wd-reward-gifts ${summary.sticker && newOutfits.length > 0 ? 'pair' : ''}`}>
           {summary.sticker && (
@@ -90,9 +116,14 @@ export function Reward({
         </div>
       )}
       <div className="reward-actions">
-        {canAgain && (
-          <button type="button" className="btn primary big" onClick={onAgain}>
-            ▶ {ui('playAgain', lang)}
+        {canAgain && (!lv || !passed || lv.next) && (
+          <button type="button" className="btn primary big" onClick={onAgain} data-reward-again>
+            ▶ {ui(lv ? (passed ? 'nextLevel' : 'playAgain') : 'playAgain', lang)}
+          </button>
+        )}
+        {onMap && (
+          <button type="button" className="btn ghost big" onClick={onMap} data-reward-map>
+            🗺️ {ui('map', lang)}
           </button>
         )}
         <button type="button" className="btn ghost big" onClick={onHome}>

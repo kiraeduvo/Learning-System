@@ -55,11 +55,20 @@ export function newChild(name: string, birthYear: number, avatar: AvatarId, lang
     stickers: [],
     progress: {},
     sessions: [],
+    levels: {},
   }
 }
 
 const AVATARS: AvatarId[] = ['bear', 'bunny', 'chick', 'cat']
 const LANGS: Lang[] = ['zh', 'ms', 'en']
+
+function normalizeLevels(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>))
+    if (typeof v === 'number' && v >= 1 && v <= 3 && k.length < 80) out[k] = Math.round(v)
+  return out
+}
 
 /** 读进来的资料补齐缺少的栏位（以后加新功能时，旧资料也能用） */
 function normalizeChild(raw: unknown): ChildProfile | null {
@@ -97,6 +106,7 @@ function normalizeChild(raw: unknown): ChildProfile | null {
     stickers: Array.isArray(c.stickers) ? c.stickers.filter((x) => typeof x === 'string') : [],
     progress: c.progress && typeof c.progress === 'object' ? c.progress : {},
     sessions: Array.isArray(c.sessions) ? c.sessions.slice(-200) : [],
+    levels: normalizeLevels(c.levels),
   }
 }
 
