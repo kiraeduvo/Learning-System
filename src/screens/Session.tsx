@@ -33,6 +33,8 @@ export interface SessionSummary {
   focusSkill?: SkillId
   /** 这次得到的金币 */
   coins?: number
+  /** 讲完的故事（"再玩一次" = 再听一次） */
+  story?: string
   /** 闯关：这一关、这次几颗星（0 = 没做完）、下一关 */
   level?: { def: LevelDef; stars: number; firstClear: boolean; next: LevelDef | null }
 }

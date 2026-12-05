@@ -21,6 +21,7 @@ import { hasUnseenOutfits } from './Wardrobe'
 import './chat.css'
 import './map.css'
 import './boxes.css'
+import './story.css'
 
 let greeted = false
 
@@ -39,6 +40,7 @@ export function Home({
   onChat,
   onMap,
   onBoxes,
+  onStories,
   onStickers,
   onWardrobe,
   onParent,
@@ -48,6 +50,7 @@ export function Home({
   onChat: () => void
   onMap: () => void
   onBoxes: () => void
+  onStories: () => void
   onStickers: () => void
   onWardrobe: () => void
   onParent: () => void
@@ -220,6 +223,22 @@ export function Home({
                 </span>
                 {hasKey === false && <span className="chat-tile-lock">🔒</span>}
                 <span className="tile-label">{ui('chatTile', lang, { buddy: CHARACTER_NAMES[child.avatar][lang] })}</span>
+              </button>
+            )}
+            {subject === 'english' && (
+              <button
+                type="button"
+                className="game-tile story-tile"
+                style={{ width: tile, height: tile }}
+                onClick={() => {
+                  sfx.unlock()
+                  sfx.tap()
+                  onStories()
+                }}
+                data-story-tile
+              >
+                <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>📖</span>
+                <span className="tile-label">{ui('stories', lang)}</span>
               </button>
             )}
             {games.map((s) => (

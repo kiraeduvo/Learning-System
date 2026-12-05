@@ -7,6 +7,7 @@
 
 import { EN_COLORS, EN_NOUNS, itIs, numberEnWord, type EnArticle } from './english'
 import { COLLECTIBLES, collectibleSay } from './collection'
+import { storyPhrases } from './stories'
 import { ARTICLE_ITEMS, articleOptions, orQuestion, PRONOUN_ASK, PRONOUN_ITEMS, WHO } from './games/englishGrammar'
 import { findHow, TOPIC_SKILLS, TOPIC_WORDS, topicModel, topicThat } from './englishWords'
 import { enTryAgain, PRAISE, promptText, ui } from './i18n'
@@ -130,6 +131,8 @@ export function voicePhraseList(): string[] {
   // 盲盒：Wow! A fox!
   add('Wow!')
   for (const c of COLLECTIBLES) add(collectibleSay(c))
+  // 2D 小故事：旁白、问题、答对说的话（前面加一句称赞）
+  for (const t of storyPhrases()) add(t)
   for (const p of PRAISE.en) add(p)
   add(ui('micNotWorking', 'en'))
   return [...out.values()]

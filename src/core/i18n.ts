@@ -268,6 +268,7 @@ type UiKey =
   | 'rare'
   | 'superRare'
   | 'yay'
+  | 'stories'
   | 'stickers'
   | 'games'
   | 'doneForToday'
@@ -315,6 +316,7 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   rare: { zh: '稀有', ms: 'Jarang', en: 'Rare' },
   superRare: { zh: '超稀有', ms: 'Sangat jarang', en: 'Super rare' },
   yay: { zh: '好棒！', ms: 'Hebat!', en: 'Yay!' },
+  stories: { zh: '故事', ms: 'Cerita', en: 'Stories' },
   play: { zh: '开始', ms: 'Main', en: 'Play' },
   stickers: { zh: '贴纸', ms: 'Pelekat', en: 'Stickers' },
   games: { zh: '游戏', ms: 'Permainan', en: 'Games' },

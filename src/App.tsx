@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { LevelDef } from './core/levels'
 import type { SkillId } from './core/types'
 import { Chat } from './screens/Chat'
+import { STORY_BY_ID, type Story } from './core/stories'
 import { BoxShop } from './screens/BoxShop'
+import { StoryList } from './screens/StoryList'
+import { StoryPlayer } from './screens/StoryPlayer'
 import { Home } from './screens/Home'
 import { MapScreen } from './screens/MapScreen'
 import { Parent } from './screens/Parent'
@@ -23,6 +26,8 @@ type Screen =
   | { name: 'session'; focusSkill?: SkillId; level?: LevelDef; run: number }
   | { name: 'map' }
   | { name: 'boxes' }
+  | { name: 'stories' }
+  | { name: 'story'; story: Story; run: number }
   | { name: 'chat'; run: number }
   /** chat：聊天的奖励（"再玩一次"是再聊一次） */
   | { name: 'reward'; summary: SessionSummary; chat?: { canAgain: boolean } }
@@ -78,6 +83,7 @@ export default function App() {
   const startSession = (focusSkill?: SkillId) => setScreen({ name: 'session', focusSkill, run: ++runs.current })
   const startLevel = (level: LevelDef) => setScreen({ name: 'session', level, run: ++runs.current })
   const map = () => setScreen({ name: 'map' })
+  const startStory = (story: Story) => setScreen({ name: 'story', story, run: ++runs.current })
   const startChat = () => setScreen({ name: 'chat', run: ++runs.current })
   const home = () => setScreen({ name: 'home' })
 
@@ -111,6 +117,8 @@ export default function App() {
           onAgain={() =>
             screen.chat
               ? startChat()
+              : screen.summary.story && STORY_BY_ID[screen.summary.story]
+              ? startStory(STORY_BY_ID[screen.summary.story])
               : lv
               ? startLevel(lv.stars > 0 && lv.next ? lv.next : lv.def)
               : startSession(screen.summary.focusSkill)
@@ -120,6 +128,17 @@ export default function App() {
         />
       )
     }
+    case 'stories':
+      return <StoryList onBack={home} onPick={startStory} />
+    case 'story':
+      return (
+        <StoryPlayer
+          key={screen.run}
+          story={screen.story}
+          onExit={() => setScreen({ name: 'stories' })}
+          onDone={(summary) => setScreen({ name: 'reward', summary })}
+        />
+      )
     case 'boxes':
       return <BoxShop onBack={home} />
     case 'map':
@@ -137,6 +156,7 @@ export default function App() {
           onChat={startChat}
           onMap={map}
           onBoxes={() => setScreen({ name: 'boxes' })}
+          onStories={() => setScreen({ name: 'stories' })}
           onStickers={() => setScreen({ name: 'stickers' })}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}
