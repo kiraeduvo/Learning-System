@@ -46,6 +46,7 @@ export const AREAS: AreaDef[] = [
     color: '#e8ddff',
     skills: ['engWords', 'engColors', 'engNumbers'],
   },
+  { id: 'abc', subject: 'english', nameZh: '字母谷', nameEn: 'ABC Valley', emoji: '🔤', color: '#fde2c4', skills: ['engLetters', 'engPhonics'] },
   { id: 'town', subject: 'english', nameZh: '美食小镇', nameEn: 'Food Town', emoji: '🍕', color: '#fff1c2', skills: ['engFood'] },
   { id: 'city', subject: 'english', nameZh: '交通城市', nameEn: 'Vehicle City', emoji: '🚗', color: '#d6ecff', skills: ['engVehicles'] },
   { id: 'body', subject: 'english', nameZh: '身体乐园', nameEn: 'My Body', emoji: '👃', color: '#ffe0ea', skills: ['engBody'] },

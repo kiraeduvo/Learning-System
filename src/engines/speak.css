@@ -386,3 +386,14 @@
 .speak-choice.tried .speak-items {
   opacity: 0.55;
 }
+
+/* 字母卡 */
+.speak-letter {
+  font-weight: 800;
+  line-height: 1;
+  color: #e2553f;
+  font-family: 'Fredoka', system-ui, sans-serif;
+}
+.speak-choice-slot:nth-child(even) .speak-letter {
+  color: #4a62d8;
+}

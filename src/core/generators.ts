@@ -1,6 +1,7 @@
 // 题目生成器：每个技能一个，难度 1–3。题目是随机生成的，所以可以一直练、不会练完。
 // 每个游戏的生成器放在 games/ 里自己的文件。
 
+import { englishLetterQuestion } from './games/englishLetters'
 import type { Rng } from './rng'
 import type { Difficulty, Question, SkillId } from './types'
 import { arithQuestion } from './games/arith'
@@ -75,6 +76,9 @@ function generateOnce(skill: SkillId, d: Difficulty, rng: Rng, speak: boolean): 
     case 'engArticles':
     case 'engPronouns':
       return englishGrammarQuestion(skill, d, rng)
+    case 'engLetters':
+    case 'engPhonics':
+      return englishLetterQuestion(skill, d, rng)
   }
 }
 

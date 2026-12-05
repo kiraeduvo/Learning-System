@@ -9,7 +9,7 @@ Pranombor（数前概念）、Konsep Nombor（数的概念）、Bentuk dan Ruang
 
 ## 🗺️ 闯关地图
 
-主页按「闯关」：一条弯弯的小路，一关一关走（英文 39 关、数学 57 关，分成动物森林、水果农场、文法城堡……）。
+主页按「闯关」：一条弯弯的小路，一关一关走（英文 45 关、数学 57 关，分成动物森林、水果农场、字母谷、文法城堡……）。
 
 - 每一关 5 题，是一个游戏的一个难度；全对 3 颗星、错 1 题 2 颗、其他 1 颗
 - 过了才开下一关；每一区最后一关是 👑 挑战关
@@ -84,6 +84,13 @@ Haiku 5.5（最快、最便宜）大约 US$0.01。家长区的聊天记录有每
 | I / you / we / they / he / she / it（20 题） | Where is he? / Where is she? / Where are they? / Where am I? | 点对的人：男生、女生、东西、一群人；I 是小熊、you 是小朋友、we 是小熊跟小朋友 |
 
 点错：a / an 说「Listen: an apple.」再问一次；人物说那一张是什么（That's a girl.）再问一次。
+
+## 🔤 英文：字母 ABC
+
+- 字母：听「Which one is the letter B?」，点对的字母卡（难度 1：A–J 三张；2：A–Z 四张；3：小写）
+- 开头的字母：听「Which one starts with B?」，点对的图（熊、猫、狗……）
+- 点对说「B is for bear!」；点错说那是什么（That's the letter D. / That's a cat. Cat starts with C.）再问一次
+- 闯关地图多了「字母谷」
 
 ## 英文：看图说英文（11 种，160 多个字）
 

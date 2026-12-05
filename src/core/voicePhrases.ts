@@ -8,6 +8,7 @@
 import { EN_COLORS, EN_NOUNS, itIs, numberEnWord, type EnArticle } from './english'
 import { COLLECTIBLES, collectibleSay } from './collection'
 import { storyPhrases } from './stories'
+import { LETTERS, letterModel, thatWord } from './games/englishLetters'
 import { ARTICLE_ITEMS, articleOptions, orQuestion, PRONOUN_ASK, PRONOUN_ITEMS, WHO } from './games/englishGrammar'
 import { findHow, TOPIC_SKILLS, TOPIC_WORDS, topicModel, topicThat } from './englishWords'
 import { enTryAgain, PRAISE, promptText, ui } from './i18n'
@@ -128,6 +129,16 @@ export function voicePhraseList(): string[] {
   add(promptText({ key: 'enWhatIs' }, 'en'))
   add(promptText({ key: 'enWhatSport' }, 'en'))
   add(promptText({ key: 'enWhatColour' }, 'en'))
+  // 字母：Which one is the letter B? / B is for bear! / That's the letter B. / That's a cat. Cat starts with C.
+  for (const l of LETTERS) {
+    add(`Which one is the letter ${l.letter}?`)
+    add(`${letterModel(l)}!`)
+    add(`That's the letter ${l.letter}.`)
+    if (l.word) {
+      add(`Which one starts with ${l.letter}?`)
+      add(`${thatWord(l)}. ${l.word.charAt(0).toUpperCase() + l.word.slice(1)} starts with ${l.letter}.`)
+    }
+  }
   // 盲盒：Wow! A fox!
   add('Wow!')
   for (const c of COLLECTIBLES) add(collectibleSay(c))

@@ -30,6 +30,8 @@ export interface SpeakChoice {
   count?: number
   /** 一直显示在图下面的字（文法题：a apple / an apple） */
   label?: string
+  /** 字母卡：大大的字母（取代图） */
+  letter?: string
 }
 
 export interface SpeakQuestion extends BaseQuestion {

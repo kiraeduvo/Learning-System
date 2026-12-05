@@ -1,3 +1,4 @@
+import { englishLetterQuestion } from './games/englishLetters'
 import { existsSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -53,6 +54,10 @@ describe('录好的英文句子', () => {
       for (const skill of ['engArticles', 'engPronouns'] as const) {
         const rng = seededRng(d * 17 + skill.length)
         for (let i = 0; i < 400; i++) check(englishGrammarQuestion(skill, d, rng))
+      }
+      for (const skill of ['engLetters', 'engPhonics'] as const) {
+        const rng = seededRng(d * 19 + skill.length)
+        for (let i = 0; i < 400; i++) check(englishLetterQuestion(skill, d, rng))
       }
     }
     for (const p of PRAISE.en) if (!have.has(voiceKey(p))) missing.add(p)

@@ -35,6 +35,8 @@ export type SkillId =
   | 'engNature'
   | 'engArticles'
   | 'engPronouns'
+  | 'engLetters'
+  | 'engPhonics'
 
 export type Difficulty = 1 | 2 | 3
 

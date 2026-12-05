@@ -200,7 +200,11 @@ function ChooseGame({ q, say, onSolved }: EngineProps<SpeakQuestion>) {
                 data-correct={right ? 'true' : undefined}
                 aria-label={c.word}
               >
-                {c.art ? (
+                {c.letter ? (
+                  <span className="speak-letter" style={{ fontSize: Math.round(card * 0.6) }} aria-hidden="true">
+                    {c.letter}
+                  </span>
+                ) : c.art ? (
                   <TopicArtView kind={c.art} size={Math.round(card * (c.label ? 0.5 : 0.66))} />
                 ) : c.item ? (
                   <ChoiceItems item={c.item} n={c.count ?? 1} box={Math.round(card * 0.72)} />

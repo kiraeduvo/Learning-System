@@ -49,6 +49,8 @@ export interface SkillDef {
     | 'engNature'
     | 'engArticles'
     | 'engPronouns'
+    | 'engLetters'
+    | 'engPhonics'
   /** 每次练习最多出几题（比较花时间的题型） */
   maxPerSession?: number
   /** 科目（没写是数学） */
@@ -206,6 +208,9 @@ export const SKILLS: SkillDef[] = [
   // 英文文法（听了以后点图）
   { id: 'engArticles', strand: 'english', age: 4, prerequisites: ['engAnimals'], nameZh: '英文：a / an / the', icon: 'engArticles', subject: 'english' },
   { id: 'engPronouns', strand: 'english', age: 4, prerequisites: ['engAnimals'], nameZh: '英文：he / she / they…', icon: 'engPronouns', subject: 'english' },
+  // 英文字母（听了以后点）
+  { id: 'engLetters', strand: 'english', age: 4, prerequisites: [], nameZh: '英文：字母 ABC', icon: 'engLetters', subject: 'english' },
+  { id: 'engPhonics', strand: 'english', age: 4, prerequisites: ['engLetters'], nameZh: '英文：开头的字母', icon: 'engPhonics', subject: 'english' },
 ]
 
 /** 这个技能是哪一科 */

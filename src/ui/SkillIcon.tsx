@@ -160,7 +160,9 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
     case 'engThings':
     case 'engNature':
     case 'engArticles':
-    case 'engPronouns': {
+    case 'engPronouns':
+    case 'engLetters':
+    case 'engPhonics': {
       const icon = {
         engAnimals: ['🐶', 'dog'],
         engFruits: ['🍌', 'banana'],
@@ -172,6 +174,8 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
         engNature: ['☀️', 'sun'],
         engArticles: ['🍎', 'an apple'],
         engPronouns: ['👧', 'she'],
+        engLetters: ['🔤', 'A B C'],
+        engPhonics: ['🐻', 'B is for…'],
       }[skill.icon]
       return (
         <span className="skill-icon column">
