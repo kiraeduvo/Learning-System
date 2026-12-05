@@ -276,3 +276,42 @@ export function StarIcon({ size, filled = true }: { size: number; filled?: boole
     </svg>
   )
 }
+
+/** 金币（🪙 是 Emoji 13，旧手机看不到，所以自己画） */
+export function CoinIcon({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="54" r="40" fill="#E2A400" />
+      <circle cx="50" cy="48" r="40" fill="#FFC93C" stroke="#F2A900" strokeWidth="5" />
+      <circle cx="50" cy="48" r="27" fill="none" stroke="#F2A900" strokeWidth="4" />
+      <polygon
+        points="50,30 55,42 68,43 58,51 61,64 50,57 39,64 42,51 32,43 45,42"
+        fill="#FFF3C4"
+        stroke="#F2A900"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** 盲盒：一个包好的礼物盒（open = 盖子飞走） */
+export function GiftBox({ size, color, dark, open = false }: { size: number; color: string; dark: string; open?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={`gift-box ${open ? 'open' : ''}`}>
+      <rect x="16" y="44" width="68" height="48" rx="7" fill={color} />
+      <rect x="16" y="44" width="68" height="10" fill={dark} opacity="0.35" />
+      <rect x="44" y="44" width="12" height="48" fill="#FFF3C4" />
+      <text x="70" y="82" fontSize="20" fontWeight="700" fill="#fff" textAnchor="middle" fontFamily="sans-serif">
+        ?
+      </text>
+      <g className="gift-lid">
+        <rect x="10" y="30" width="80" height="18" rx="6" fill={color} stroke={dark} strokeWidth="2" />
+        <rect x="44" y="30" width="12" height="18" fill="#FFF3C4" />
+        <path d="M50 30 C 36 10, 22 22, 38 30 Z" fill="#FFF3C4" stroke="#F2A900" strokeWidth="2.5" />
+        <path d="M50 30 C 64 10, 78 22, 62 30 Z" fill="#FFF3C4" stroke="#F2A900" strokeWidth="2.5" />
+        <circle cx="50" cy="29" r="5" fill="#FFC93C" stroke="#F2A900" strokeWidth="2" />
+      </g>
+    </svg>
+  )
+}

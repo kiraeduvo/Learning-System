@@ -6,6 +6,7 @@
 // 测试会检查：游戏会说的每一句都在清单里，清单里的每一句都有录音档。
 
 import { EN_COLORS, EN_NOUNS, itIs, numberEnWord, type EnArticle } from './english'
+import { COLLECTIBLES, collectibleSay } from './collection'
 import { ARTICLE_ITEMS, articleOptions, orQuestion, PRONOUN_ASK, PRONOUN_ITEMS, WHO } from './games/englishGrammar'
 import { findHow, TOPIC_SKILLS, TOPIC_WORDS, topicModel, topicThat } from './englishWords'
 import { enTryAgain, PRAISE, promptText, ui } from './i18n'
@@ -126,6 +127,9 @@ export function voicePhraseList(): string[] {
   add(promptText({ key: 'enWhatIs' }, 'en'))
   add(promptText({ key: 'enWhatSport' }, 'en'))
   add(promptText({ key: 'enWhatColour' }, 'en'))
+  // 盲盒：Wow! A fox!
+  add('Wow!')
+  for (const c of COLLECTIBLES) add(collectibleSay(c))
   for (const p of PRAISE.en) add(p)
   add(ui('micNotWorking', 'en'))
   return [...out.values()]

@@ -6,13 +6,14 @@ import { outfitText, unlockedBetween } from '../core/outfits'
 import { speak } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
-import { ItemArt, StarIcon } from '../ui/art'
+import { CoinIcon, ItemArt, StarIcon } from '../ui/art'
 import { Buddy } from '../ui/Buddy'
 import { ItemPicture } from '../ui/outfitArt'
 import { limitReached } from './Home'
 import type { SessionSummary } from './Session'
 import './wardrobe.css'
 import './map.css'
+import './boxes.css'
 
 export function Reward({
   summary,
@@ -42,6 +43,7 @@ export function Reward({
     const lines = lv
       ? [ui(lv.stars > 0 ? 'levelClear' : 'levelTryAgain', lang, { n: lv.def.number })]
       : [ui('sessionStars', lang, { n: summary.stars })]
+    if (summary.coins) lines.push(ui('coinsEarned', lang, { n: summary.coins }))
     if (summary.sticker) lines.push(ui('newSticker', lang))
     else if (summary.allCollected) lines.push(ui('allStickers', lang))
     if (newOutfits.length > 0) lines.push(outfitText('newOutfit', lang))
@@ -82,6 +84,11 @@ export function Reward({
           </span>
         ))}
       </div>
+      )}
+      {!!summary.coins && (
+        <div className="reward-coins" data-reward-coins={summary.coins}>
+          <CoinIcon size={40} />+{summary.coins}
+        </div>
       )}
       {(summary.sticker || newOutfits.length > 0) && (
         <div className={`wd-reward-gifts ${summary.sticker && newOutfits.length > 0 ? 'pair' : ''}`}>

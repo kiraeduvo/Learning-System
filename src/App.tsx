@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { LevelDef } from './core/levels'
 import type { SkillId } from './core/types'
 import { Chat } from './screens/Chat'
+import { BoxShop } from './screens/BoxShop'
 import { Home } from './screens/Home'
 import { MapScreen } from './screens/MapScreen'
 import { Parent } from './screens/Parent'
@@ -21,6 +22,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'session'; focusSkill?: SkillId; level?: LevelDef; run: number }
   | { name: 'map' }
+  | { name: 'boxes' }
   | { name: 'chat'; run: number }
   /** chat：聊天的奖励（"再玩一次"是再聊一次） */
   | { name: 'reward'; summary: SessionSummary; chat?: { canAgain: boolean } }
@@ -118,6 +120,8 @@ export default function App() {
         />
       )
     }
+    case 'boxes':
+      return <BoxShop onBack={home} />
     case 'map':
       return <MapScreen onBack={home} onPlayLevel={startLevel} />
     case 'wardrobe':
@@ -132,6 +136,7 @@ export default function App() {
           onPlay={startSession}
           onChat={startChat}
           onMap={map}
+          onBoxes={() => setScreen({ name: 'boxes' })}
           onStickers={() => setScreen({ name: 'stickers' })}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}

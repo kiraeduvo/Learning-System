@@ -12,7 +12,7 @@ import { music } from '../services/music'
 import { speak } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
-import { Avatar, StarIcon } from '../ui/art'
+import { Avatar, CoinIcon, GiftBox, StarIcon } from '../ui/art'
 import { Buddy } from '../ui/Buddy'
 import { useViewport } from '../ui/hooks'
 import { SkillIcon } from '../ui/SkillIcon'
@@ -20,6 +20,7 @@ import { ParentGate } from './ParentGate'
 import { hasUnseenOutfits } from './Wardrobe'
 import './chat.css'
 import './map.css'
+import './boxes.css'
 
 let greeted = false
 
@@ -37,6 +38,7 @@ export function Home({
   onPlay,
   onChat,
   onMap,
+  onBoxes,
   onStickers,
   onWardrobe,
   onParent,
@@ -45,6 +47,7 @@ export function Home({
   onPlay: (focusSkill?: SkillId) => void
   onChat: () => void
   onMap: () => void
+  onBoxes: () => void
   onStickers: () => void
   onWardrobe: () => void
   onParent: () => void
@@ -113,6 +116,10 @@ export function Home({
         <div className="star-pill" aria-label="stars">
           <StarIcon size={30} />
           <span>{child.stars}</span>
+        </div>
+        <div className="coin-pill" aria-label="coins" data-coins>
+          <CoinIcon size={28} />
+          <span>{child.coins}</span>
         </div>
         {child.settings.music && (
           <button
@@ -244,6 +251,24 @@ export function Home({
                   NEW
                 </span>
               )}
+            </button>
+            <button
+              type="button"
+              className="game-tile box-tile"
+              style={{ width: tile, height: tile }}
+              onClick={() => {
+                sfx.unlock()
+                sfx.tap()
+                onBoxes()
+              }}
+              data-box-tile
+            >
+              <GiftBox size={tile * 0.52} color="#ff7aa2" dark="#d9557f" />
+              <span className="tile-label">{ui('mysteryBox', lang)}</span>
+              <span className="box-tile-coins">
+                <CoinIcon size={16} />
+                {child.coins}
+              </span>
             </button>
             <button
               type="button"

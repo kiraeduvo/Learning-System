@@ -1,0 +1,302 @@
+/* 金币 + 盲盒 */
+
+.coin-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 5px 14px 5px 6px;
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--line);
+}
+.box-shop .coin-pill {
+  margin-left: auto;
+}
+.box-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 2px 16px;
+}
+.box-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: 0 5px 0 var(--line);
+  border-left: 8px solid var(--box);
+}
+.box-buy {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.box-buy:not(.done) svg {
+  animation: wiggle 2.6s ease-in-out infinite;
+}
+.box-buy.shake {
+  animation: shake 0.45s;
+}
+.box-buy.done {
+  opacity: 0.55;
+}
+.box-price {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: -6px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 10px 3px 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.box-price.done {
+  background: var(--good);
+  padding: 3px 12px;
+}
+.box-side {
+  flex: 1;
+  min-width: 0;
+}
+.box-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.box-count {
+  margin-left: auto;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+.box-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.box-slot {
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: #f3ede4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid transparent;
+}
+.box-slot.owned {
+  background: #fff8e6;
+  border-color: #eadbc4;
+}
+.box-slot.owned.rare {
+  border-color: #6fb0ff;
+  background: #eaf4ff;
+}
+.box-slot.owned.super {
+  border-color: #ffc93c;
+  background: #fff3c4;
+}
+.box-emoji {
+  font-size: clamp(28px, 8vw, 44px);
+  line-height: 1;
+}
+.box-q {
+  font-size: 26px;
+  font-weight: 700;
+  color: #cfc3b2;
+}
+
+/* 打开盲盒 */
+.box-open {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(40, 28, 20, 0.9);
+  color: #fff;
+  overflow: hidden;
+  padding: 16px;
+}
+.box-big {
+  animation: wiggle 1.4s ease-in-out infinite;
+}
+.box-big.tap1 {
+  animation: boxhit 0.35s, wiggle 0.9s 0.35s ease-in-out infinite;
+}
+.box-big.tap2 {
+  animation: boxhit 0.35s, wiggle 0.5s 0.35s ease-in-out infinite;
+}
+.box-hint {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+.box-dots {
+  display: flex;
+  gap: 10px;
+}
+.box-dots span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+.box-dots span.on {
+  background: var(--sun);
+}
+.box-rays {
+  position: absolute;
+  width: 160vmax;
+  height: 160vmax;
+  left: 50%;
+  top: 42%;
+  margin: -80vmax 0 0 -80vmax;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.16) 0 10deg, transparent 10deg 20deg);
+  animation: spin 14s linear infinite;
+  pointer-events: none;
+}
+.box-open.rare .box-rays {
+  background: repeating-conic-gradient(rgba(111, 176, 255, 0.35) 0 10deg, transparent 10deg 20deg);
+}
+.box-open.super .box-rays {
+  background: repeating-conic-gradient(rgba(255, 201, 60, 0.45) 0 10deg, transparent 10deg 20deg);
+}
+.box-reveal {
+  position: relative;
+  font-size: min(42vw, 180px);
+  line-height: 1;
+  animation: reveal 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.25));
+}
+.box-name {
+  position: relative;
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 4px 26px;
+}
+.box-rarity {
+  position: relative;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 4px 18px;
+  border-radius: 999px;
+  animation: pop 0.5s 0.4s both;
+}
+.box-rarity.rare {
+  background: #4a90e2;
+}
+.box-rarity.super {
+  background: linear-gradient(90deg, #ff7a45, #ffc93c, #3dbb63, #4a90e2, #b57cf2);
+}
+.box-open .btn {
+  position: relative;
+}
+.box-open.revealed .box-hint {
+  position: relative;
+}
+
+/* 主页的盲盒图块 */
+.box-tile {
+  background: #ffe9f0;
+  position: relative;
+}
+.box-tile-coins {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  background: #fff;
+  border-radius: 999px;
+  padding: 2px 8px 2px 3px;
+}
+
+/* 过关画面的金币 */
+.reward-coins {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 30px;
+  font-weight: 700;
+  color: #c98a00;
+  animation: pop 0.5s 0.6s both;
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes boxhit {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18, 0.86);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes reveal {
+  0% {
+    transform: scale(0) rotate(-30deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* 小手机：上面一排挤一点，名字才不会被切掉 */
+@media (max-width: 400px) {
+  .topbar {
+    gap: 6px;
+  }
+  .topbar .star-pill,
+  .topbar .coin-pill {
+    font-size: 19px;
+    padding: 4px 10px 4px 4px;
+    gap: 3px;
+  }
+  .topbar .star-pill svg,
+  .topbar .coin-pill svg {
+    width: 24px;
+    height: 24px;
+  }
+}

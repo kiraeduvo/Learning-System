@@ -5,6 +5,7 @@ import { dateKey } from '../core/dates'
 import { generateQuestion, repeatKey } from '../core/generators'
 import { praise, promptText } from '../core/i18n'
 import { applyResult, planSession } from '../core/learning'
+import { coinsFor } from '../core/collection'
 import { LEVEL_QUESTIONS, nextLevel, starsFor, type LevelDef } from '../core/levels'
 import { defaultRng } from '../core/rng'
 import { pickNewSticker, type StickerDef } from '../core/stickers'
@@ -30,6 +31,8 @@ export interface SessionSummary {
   allCollected: boolean
   rewardReached: { goal: number; label: string } | null
   focusSkill?: SkillId
+  /** 这次得到的金币 */
+  coins?: number
   /** 闯关：这一关、这次几颗星（0 = 没做完）、下一关 */
   level?: { def: LevelDef; stars: number; firstClear: boolean; next: LevelDef | null }
 }
@@ -129,9 +132,15 @@ export function Session({
           rewardReached = { goal: c.reward.goalStars, label: c.reward.label }
       }
       const levelStars = level && fullSession ? starsFor(firstTry, plan.length) : 0
-      const firstClear = !!level && levelStars > 0 && !(c.levels[level.id] > 0)
+      const best = level ? c.levels[level.id] ?? 0 : 0
+      const firstClear = !!level && levelStars > 0 && best === 0
+      const coins = coinsFor({
+        correct: completed,
+        level: level ? { stars: levelStars, best, crown: level.crown } : undefined,
+      })
       updateChild((ch) => ({
         ...ch,
+        coins: ch.coins + coins,
         levels:
           level && levelStars > (ch.levels[level.id] ?? 0) ? { ...ch.levels, [level.id]: levelStars } : ch.levels,
         stickers: sticker ? [...ch.stickers, sticker.id] : ch.stickers,
@@ -153,6 +162,7 @@ export function Session({
         allCollected: fullSession && !sticker,
         rewardReached,
         focusSkill,
+        coins,
         ...(level ? { level: { def: level, stars: levelStars, firstClear, next: nextLevel(level) } } : {}),
       })
     },

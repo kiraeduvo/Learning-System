@@ -1,5 +1,6 @@
 // 存档：全部存在手机里（不需要上网）。也可以导出/还原备份。
 
+import { COLLECTIBLE_BY_ID, START_COINS } from '../core/collection'
 import { Preferences } from '@capacitor/preferences'
 import type { AppData, AvatarId, ChatModel, ChildProfile, ChildSettings, Lang, Outfit } from '../core/types'
 
@@ -56,6 +57,8 @@ export function newChild(name: string, birthYear: number, avatar: AvatarId, lang
     progress: {},
     sessions: [],
     levels: {},
+    coins: START_COINS,
+    collection: [],
   }
 }
 
@@ -107,6 +110,10 @@ function normalizeChild(raw: unknown): ChildProfile | null {
     progress: c.progress && typeof c.progress === 'object' ? c.progress : {},
     sessions: Array.isArray(c.sessions) ? c.sessions.slice(-200) : [],
     levels: normalizeLevels(c.levels),
+    coins: typeof c.coins === 'number' && c.coins >= 0 ? Math.floor(c.coins) : START_COINS,
+    collection: Array.isArray(c.collection)
+      ? [...new Set(c.collection.filter((id): id is string => typeof id === 'string' && id in COLLECTIBLE_BY_ID))]
+      : [],
   }
 }
 

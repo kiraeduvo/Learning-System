@@ -276,6 +276,10 @@ export interface ChildProfile {
   sessions: SessionLog[]
   /** 闯关地图：每一关最好的星星（1–3；没有 = 还没过） */
   levels: Record<string, number>
+  /** 金币（开盲盒用） */
+  coins: number
+  /** 盲盒开到的小动物 */
+  collection: string[]
 }
 
 export interface AppData {

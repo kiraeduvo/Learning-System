@@ -259,6 +259,15 @@ type UiKey =
   | 'map'
   | 'levelLocked'
   | 'mapDone'
+  | 'coinsEarned'
+  | 'mysteryBox'
+  | 'notEnoughCoins'
+  | 'seriesDone'
+  | 'tapToOpen'
+  | 'newFriend'
+  | 'rare'
+  | 'superRare'
+  | 'yay'
   | 'stickers'
   | 'games'
   | 'doneForToday'
@@ -293,6 +302,19 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   map: { zh: '地图', ms: 'Peta', en: 'Map' },
   levelLocked: { zh: '先过前面的关哦！', ms: 'Lulus tahap sebelum ini dulu!', en: 'Finish the level before it first!' },
   mapDone: { zh: '全部过关了，好棒！', ms: 'Semua tahap lulus, hebat!', en: 'All levels clear. Amazing!' },
+  coinsEarned: { zh: '还有 {n} 个金币！', ms: 'Dan {n} syiling!', en: 'And {n} coins!' },
+  mysteryBox: { zh: '盲盒', ms: 'Kotak misteri', en: 'Mystery box' },
+  notEnoughCoins: {
+    zh: '金币还不够，再去玩一玩吧！',
+    ms: 'Syiling belum cukup. Jom main lagi!',
+    en: 'Not enough coins yet. Let’s play more!',
+  },
+  seriesDone: { zh: '这一套集齐了！', ms: 'Set ini sudah lengkap!', en: 'You have them all!' },
+  tapToOpen: { zh: '点一点，打开它！', ms: 'Ketuk untuk buka!', en: 'Tap to open!' },
+  newFriend: { zh: '新朋友！', ms: 'Kawan baru!', en: 'A new friend!' },
+  rare: { zh: '稀有', ms: 'Jarang', en: 'Rare' },
+  superRare: { zh: '超稀有', ms: 'Sangat jarang', en: 'Super rare' },
+  yay: { zh: '好棒！', ms: 'Hebat!', en: 'Yay!' },
   play: { zh: '开始', ms: 'Main', en: 'Play' },
   stickers: { zh: '贴纸', ms: 'Pelekat', en: 'Stickers' },
   games: { zh: '游戏', ms: 'Permainan', en: 'Games' },
