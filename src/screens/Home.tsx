@@ -22,6 +22,7 @@ import './chat.css'
 import './map.css'
 import './boxes.css'
 import './story.css'
+import './minigames.css'
 
 let greeted = false
 
@@ -41,6 +42,7 @@ export function Home({
   onMap,
   onBoxes,
   onStories,
+  onMiniGames,
   onStickers,
   onWardrobe,
   onParent,
@@ -51,6 +53,7 @@ export function Home({
   onMap: () => void
   onBoxes: () => void
   onStories: () => void
+  onMiniGames: () => void
   onStickers: () => void
   onWardrobe: () => void
   onParent: () => void
@@ -241,6 +244,20 @@ export function Home({
                 <span className="tile-label">{ui('stories', lang)}</span>
               </button>
             )}
+            <button
+              type="button"
+              className="game-tile minigame-tile"
+              style={{ width: tile, height: tile }}
+              onClick={() => {
+                sfx.unlock()
+                sfx.tap()
+                onMiniGames()
+              }}
+              data-minigame-tile
+            >
+              <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>🎮</span>
+              <span className="tile-label">{ui('miniGames', lang)}</span>
+            </button>
             {games.map((s) => (
               <button
                 key={s.id}

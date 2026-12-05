@@ -133,6 +133,8 @@ export function voicePhraseList(): string[] {
   for (const c of COLLECTIBLES) add(collectibleSay(c))
   // 2D 小故事：旁白、问题、答对说的话（前面加一句称赞）
   for (const t of storyPhrases()) add(t)
+  // 小游戏（翻牌配对；戳气球用的句子上面都有了）
+  add('Find two the same!')
   for (const p of PRAISE.en) add(p)
   add(ui('micNotWorking', 'en'))
   return [...out.values()]

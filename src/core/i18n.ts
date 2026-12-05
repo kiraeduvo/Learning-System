@@ -269,6 +269,9 @@ type UiKey =
   | 'superRare'
   | 'yay'
   | 'stories'
+  | 'miniGames'
+  | 'memoryGame'
+  | 'balloonGame'
   | 'stickers'
   | 'games'
   | 'doneForToday'
@@ -317,6 +320,9 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   superRare: { zh: '超稀有', ms: 'Sangat jarang', en: 'Super rare' },
   yay: { zh: '好棒！', ms: 'Hebat!', en: 'Yay!' },
   stories: { zh: '故事', ms: 'Cerita', en: 'Stories' },
+  miniGames: { zh: '小游戏', ms: 'Permainan', en: 'Games' },
+  memoryGame: { zh: '翻牌配对', ms: 'Padankan kad', en: 'Memory match' },
+  balloonGame: { zh: '戳气球', ms: 'Pecahkan belon', en: 'Pop the balloon' },
   play: { zh: '开始', ms: 'Main', en: 'Play' },
   stickers: { zh: '贴纸', ms: 'Pelekat', en: 'Stickers' },
   games: { zh: '游戏', ms: 'Permainan', en: 'Games' },

@@ -1,0 +1,186 @@
+/* 小游戏 */
+
+.mg-cards {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  padding: 10px 2px 16px;
+  align-content: start;
+}
+.mg-card {
+  border-radius: 24px;
+  padding: 22px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+}
+.mg-card-emoji {
+  font-size: 70px;
+  line-height: 1.1;
+}
+.mg-card-name {
+  font-size: 22px;
+  font-weight: 700;
+}
+.minigame-tile {
+  background: #e3f6ff;
+}
+
+/* 翻牌配对 */
+.mg-memory-grid {
+  flex: 1;
+  display: grid;
+  gap: 12px;
+  justify-content: center;
+  align-content: center;
+}
+.mg-flip {
+  position: relative;
+  perspective: 600px;
+  padding: 0;
+  background: none;
+}
+.mg-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  transition: transform 0.35s ease;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+}
+.mg-back {
+  background:
+    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.35) 0 10%, transparent 11%),
+    radial-gradient(circle at 75% 70%, rgba(255, 255, 255, 0.35) 0 8%, transparent 9%),
+    linear-gradient(135deg, #4a90e2, #7a6cf0);
+  color: #fff;
+  font-size: 48px;
+  font-weight: 700;
+}
+.mg-front {
+  background: #fff;
+  transform: rotateY(180deg);
+}
+.mg-flip.up .mg-back {
+  transform: rotateY(180deg);
+}
+.mg-flip.up .mg-front {
+  transform: rotateY(360deg);
+}
+.mg-flip.matched .mg-front {
+  background: #dff6e5;
+  box-shadow: 0 5px 0 var(--good);
+  animation: pop 0.5s both;
+}
+
+/* 戳气球 */
+.mg-ask {
+  align-self: center;
+}
+.mg-sky {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  align-content: center;
+  gap: 10px 26px;
+}
+.mg-sky.row {
+  grid-template-columns: repeat(4, auto);
+}
+.mg-balloon {
+  position: relative;
+  padding: 0;
+  background: none;
+  animation:
+    rise 0.6s calc(var(--i) * 0.08s) ease-out both,
+    float 2.6s calc(var(--i) * 0.35s) ease-in-out infinite;
+}
+.mg-balloon svg {
+  display: block;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.12));
+}
+.mg-balloon-in {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.mg-digit {
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+  line-height: 1;
+}
+.mg-balloon.wrong {
+  animation: shake 0.45s;
+}
+.mg-balloon.popped svg,
+.mg-balloon.popped .mg-balloon-in {
+  animation: balloon-pop 0.35s ease-out forwards;
+}
+.mg-pop {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow:
+    0 -60px 0 4px #ffc93c,
+    42px -42px 0 4px #ff7a45,
+    60px 0 0 4px #3dbb63,
+    42px 42px 0 4px #4a90e2,
+    0 60px 0 4px #b57cf2,
+    -42px 42px 0 4px #ff7aa2,
+    -60px 0 0 4px #ffc93c,
+    -42px -42px 0 4px #3dbb63;
+  animation: confetti-burst 0.6s ease-out forwards;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(120px);
+    opacity: 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+@keyframes balloon-pop {
+  60% {
+    transform: scale(1.25);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+@keyframes confetti-burst {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}

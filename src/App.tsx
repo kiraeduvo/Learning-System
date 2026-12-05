@@ -7,6 +7,8 @@ import { Chat } from './screens/Chat'
 import { STORY_BY_ID, type Story } from './core/stories'
 import { BoxShop } from './screens/BoxShop'
 import { StoryList } from './screens/StoryList'
+import { BalloonGame, MemoryGame, MiniGameList } from './screens/MiniGames'
+import type { MiniGameId } from './core/minigames'
 import { StoryPlayer } from './screens/StoryPlayer'
 import { Home } from './screens/Home'
 import { MapScreen } from './screens/MapScreen'
@@ -27,6 +29,8 @@ type Screen =
   | { name: 'map' }
   | { name: 'boxes' }
   | { name: 'stories' }
+  | { name: 'minigames' }
+  | { name: 'minigame'; id: MiniGameId; run: number }
   | { name: 'story'; story: Story; run: number }
   | { name: 'chat'; run: number }
   /** chat：聊天的奖励（"再玩一次"是再聊一次） */
@@ -83,6 +87,7 @@ export default function App() {
   const startSession = (focusSkill?: SkillId) => setScreen({ name: 'session', focusSkill, run: ++runs.current })
   const startLevel = (level: LevelDef) => setScreen({ name: 'session', level, run: ++runs.current })
   const map = () => setScreen({ name: 'map' })
+  const startMiniGame = (id: MiniGameId) => setScreen({ name: 'minigame', id, run: ++runs.current })
   const startStory = (story: Story) => setScreen({ name: 'story', story, run: ++runs.current })
   const startChat = () => setScreen({ name: 'chat', run: ++runs.current })
   const home = () => setScreen({ name: 'home' })
@@ -117,6 +122,8 @@ export default function App() {
           onAgain={() =>
             screen.chat
               ? startChat()
+              : screen.summary.minigame
+              ? startMiniGame(screen.summary.minigame)
               : screen.summary.story && STORY_BY_ID[screen.summary.story]
               ? startStory(STORY_BY_ID[screen.summary.story])
               : lv
@@ -125,6 +132,18 @@ export default function App() {
           }
           onHome={home}
           onMap={lv ? map : undefined}
+        />
+      )
+    }
+    case 'minigames':
+      return <MiniGameList onBack={home} onPick={startMiniGame} />
+    case 'minigame': {
+      const Game = screen.id === 'memory' ? MemoryGame : BalloonGame
+      return (
+        <Game
+          key={screen.run}
+          onExit={() => setScreen({ name: 'minigames' })}
+          onDone={(summary) => setScreen({ name: 'reward', summary })}
         />
       )
     }
@@ -157,6 +176,7 @@ export default function App() {
           onMap={map}
           onBoxes={() => setScreen({ name: 'boxes' })}
           onStories={() => setScreen({ name: 'stories' })}
+          onMiniGames={() => setScreen({ name: 'minigames' })}
           onStickers={() => setScreen({ name: 'stickers' })}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}
