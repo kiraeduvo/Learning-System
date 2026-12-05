@@ -148,11 +148,23 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
         </span>
       )
     case 'engAnimals':
+    case 'engFruits':
     case 'engFood':
+    case 'engVehicles':
+    case 'engSports':
     case 'engBody':
     case 'engThings':
     case 'engNature': {
-      const icon = { engAnimals: ['🐶', 'dog'], engFood: ['🍌', 'banana'], engBody: ['👃', 'nose'], engThings: ['🎒', 'bag'], engNature: ['☀️', 'sun'] }[skill.icon]
+      const icon = {
+        engAnimals: ['🐶', 'dog'],
+        engFruits: ['🍌', 'banana'],
+        engFood: ['🍕', 'pizza'],
+        engVehicles: ['🚗', 'car'],
+        engSports: ['⚽', 'football'],
+        engBody: ['👃', 'nose'],
+        engThings: ['🎒', 'bag'],
+        engNature: ['☀️', 'sun'],
+      }[skill.icon]
       return (
         <span className="skill-icon column">
           <span className="emoji-icon" style={{ fontSize: s * 0.36 }}>

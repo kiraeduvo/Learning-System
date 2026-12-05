@@ -1,7 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { thatIs } from './english'
 import { englishQuestion } from './games/english'
 import { englishTopicQuestion } from './games/englishTopics'
 import { TOPIC_SKILLS } from './englishWords'
@@ -17,7 +16,7 @@ const DIFFS: Difficulty[] = [1, 2, 3]
 function utterances(q: SpeakQuestion): string[] {
   const question = promptText(q.prompt, 'en')
   const out = [question, `${q.model}!`, `${q.model}.`, enTryAgain(q.word)]
-  for (const c of q.choices ?? []) out.push(`${thatIs(c.word, c.article)}. ${question}`)
+  for (const c of q.choices ?? []) out.push(`${c.that}. ${question}`)
   return out
 }
 

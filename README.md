@@ -37,18 +37,27 @@ Haiku 5.5（最快、最便宜）大约 US$0.01。家长区的聊天记录有每
 - 每一句都存在手机里给家长看（家长区 → 聊天记录）。孩子说了让人担心的话（受伤、害怕……），小熊会叫孩子告诉爸爸妈妈，记录上标示 ⚠️
 - 没有自己的伺服器，key 存在手机里：请设定花费上限；手机不见了，到 Console 把 key 删掉
 
-## 英文：看图说英文（8 种，100 多个字）
+## 英文：看图说英文（11 种，160 多个字）
 
 | 主题 | 例子 |
 |---|---|
 | 说出东西、颜色、数字 | cat、red、three |
-| 动物（18 个） | dog、cow、elephant、tiger、butterfly… |
-| 水果和食物（18 个） | banana、mango、coconut、rice、noodles… |
+| 动物（20 个） | dog、cow、elephant、giraffe、zebra… |
+| 水果（20 个） | banana、mango、durian、rambutan、mangosteen… |
+| 食物（20 个） | rice、noodles、pizza、burger、fries… |
+| 交通工具（20 个） | bus、lorry、fire engine、taxi、helicopter… |
+| 运动（20 个） | football、badminton、swimming、ping pong… |
 | 身体（12 个） | nose、eye、hand、tooth… |
 | 日常东西（18 个） | book、shoe、bag、umbrella、teddy bear… |
-| 大自然和交通（19 个） | sun、rainbow、bus、lorry、fire engine… |
+| 大自然（12 个） | sun、rainbow、sea、beach、volcano… |
 
-五个主题的玩法：难度 1「听一听，点出来」（Where is the dog?，不用麦克风）→ 难度 2 跟着说 → 难度 3 自己说（What's this?）。
+八个主题的玩法：
+
+- 难度 1「听一听，点出来」（Where is the dog?，不用麦克风）：三张图点一张，用这个主题**全部的字**
+- 难度 2 跟着说（It's a dog. Can you say dog?）：每个主题 6–8 个最简单的字
+- 难度 3 自己说（What's this?）：全部的字
+- 运动问 Which one is football? / What sport is this?；一串葡萄、一碗面、一包薯条说 They're grapes / Where are the noodles?
+- emoji 没有的马来西亚水果（durian、rambutan、papaya、dragon fruit、starfruit、mangosteen）是 app 自己画的图
 
 ## 换装
 
@@ -77,8 +86,8 @@ Haiku 5.5（最快、最便宜）大约 US$0.01。家长区的聊天记录有每
 
 ## 英文的声音
 
-- 英文课的句子（It's a cat. Can you say cat?、Where is the dog?、Good job!……一共 787 句）是**预先录好的自然人声**，
-  放在 app 里（4 MB，不用上网）。用 Kokoro-82M 的 af_heart 声音产生（Apache-2.0 授权，可以免费用；美式口音）
+- 英文课的句子（It's a cat. Can you say cat?、Where is the dog?、Good job!……一共 1122 句）是**预先录好的自然人声**，
+  放在 app 里（6 MB，不用上网）。用 Kokoro-82M 的 af_heart 声音产生（Apache-2.0 授权，可以免费用；美式口音）
 - 照家长区的「说话速度」播快 / 播慢（音调不变）
 - AI 聊天、中文、马来文用手机的语音（小熊每次说的话不一样，没办法预先录）。
   家长区 → 英文的声音：可以选手机的哪一个英文声音、按 🔊 听听看；也可以关掉录好的声音，全部用手机的语音
@@ -160,7 +169,8 @@ npx cap sync android   # 把网页放进 Android 项目
   （会告诉 app 麦克风什么时候真的开始听、音量、一边听一边猜的字）；`src/services/listen.ts` 用它
 - `public/voice/`：英文课录好的句子（清单在 `src/core/voicePhrases.ts`）。加了新的字、改了句子要重新录：
   `node scripts/voice-list.mjs > voice-list.json`，再照 `scripts/make-voice.py` 最上面的说明做。
-  `npm test` 会检查每一句都有录音
+  `npm test` 会检查每一句都有录音。自动念错的字（例如 rambutan）在 `make-voice.py` 的 `PHONEMES` 给正确的音标
+- `src/core/englishWords.ts`：英文主题的字（图、冠词、算对的说法）；emoji 没有的图画在 `src/ui/topicArt.tsx`
 - `.github/workflows/android.yml`：自动打包 APK
 
 ## 课纲说明

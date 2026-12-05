@@ -214,7 +214,10 @@ export function promptText(p: Prompt, lang: Lang): string {
     case 'enWhatColour':
       return 'What colour is it?'
     case 'enFind':
-      return `Where is the ${p.word}?`
+      if (p.how === 'which') return `Which one is ${p.word}?`
+      return p.how === 'are' ? `Where are the ${p.word}?` : `Where is the ${p.word}?`
+    case 'enWhatSport':
+      return 'What sport is this?'
     case 'enHowMany':
       return `How many ${OBJECT_WORDS[p.kind].en[1]}?`
     case 'matchNumbers':

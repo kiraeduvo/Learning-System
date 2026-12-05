@@ -24,7 +24,10 @@ export type SkillId =
   | 'engColors'
   | 'engNumbers'
   | 'engAnimals'
+  | 'engFruits'
   | 'engFood'
+  | 'engVehicles'
+  | 'engSports'
   | 'engBody'
   | 'engThings'
   | 'engNature'
@@ -96,7 +99,9 @@ export type Prompt =
   | { key: 'enWhatIs' }
   | { key: 'enWhatColour' }
   | { key: 'enHowMany'; kind: ObjectKind }
-  | { key: 'enFind'; word: string }
+  /** 听了以后点图：Where is the dog? / Where are the noodles?（are）/ Which one is football?（which） */
+  | { key: 'enFind'; word: string; how?: 'which' | 'are' }
+  | { key: 'enWhatSport' }
 
 export interface BaseQuestion {
   skill: SkillId

@@ -30,7 +30,7 @@ const topicWords = (skill: TopicSkill) => TOPIC_WORDS[skill].map((w) => w.word)
 
 export const CHAT_TOPICS: ChatTopicDef[] = [
   { id: 'animals', emoji: '🐶', en: 'Animals', about: 'animals (pets, farm animals, zoo animals, their sounds)', words: topicWords('engAnimals') },
-  { id: 'food', emoji: '🍎', en: 'Food', about: 'food and fruit (what we like to eat and drink)', words: topicWords('engFood') },
+  { id: 'food', emoji: '🍎', en: 'Food', about: 'food and fruit (what we like to eat and drink)', words: [...topicWords('engFruits'), ...topicWords('engFood')] },
   {
     id: 'colours',
     emoji: '🎨',
@@ -40,7 +40,7 @@ export const CHAT_TOPICS: ChatTopicDef[] = [
   },
   { id: 'body', emoji: '🙌', en: 'My body', about: 'my body (body parts, with lots of "touch your nose!" games)', words: topicWords('engBody') },
   { id: 'toys', emoji: '🧸', en: 'Toys', about: 'toys and things at home (what we play with)', words: topicWords('engThings') },
-  { id: 'outside', emoji: '🌈', en: 'Outside', about: 'outside (weather, the sky, cars, buses and other things we see outside)', words: topicWords('engNature') },
+  { id: 'outside', emoji: '🌈', en: 'Outside', about: 'outside (weather, the sky, cars, buses and other things we see outside)', words: [...topicWords('engNature'), ...topicWords('engVehicles')] },
 ]
 
 export const CHAT_TOPIC_BY_ID: Record<ChatTopic, ChatTopicDef> = Object.fromEntries(

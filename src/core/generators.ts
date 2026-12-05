@@ -56,7 +56,10 @@ function generateOnce(skill: SkillId, d: Difficulty, rng: Rng): Question {
     case 'engNumbers':
       return englishQuestion(skill, d, rng)
     case 'engAnimals':
+    case 'engFruits':
     case 'engFood':
+    case 'engVehicles':
+    case 'engSports':
     case 'engBody':
     case 'engThings':
     case 'engNature':

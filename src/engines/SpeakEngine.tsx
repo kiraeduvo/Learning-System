@@ -1,6 +1,6 @@
 // 题型：看图说英文。
 //
-// choose（英文主题的难度 1）：三张大图，听了以后点对的那一张（Where is the dog?），不用麦克风。
+// choose（英文主题的难度 1）：三张大图，听了以后点对的那一张（Where is the dog? / Which one is football?），不用麦克风。
 //   点对：叮一声，小熊说一次完整的句子（It's a dog!），停一下再庆祝。
 //   点错：摇一摇，用英文说那一张是什么、再问一次（That's a cat. Where is the dog?），那张图下面出现它的名字。
 //   错两次：对的那一张轻轻发亮。
@@ -13,7 +13,7 @@
 // 👂 按钮：再听一次（choose 再问一次，其他的再示范一次，然后再听孩子说）。
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { heardWord, thatIs } from '../core/english'
+import { heardWord } from '../core/english'
 import { enTryAgain, promptText, ui } from '../core/i18n'
 import type { SpeakChoice } from '../core/games/english'
 import type { SpeakQuestion } from '../core/types'
@@ -21,6 +21,7 @@ import { listen, stopListening } from '../services/listen'
 import { speak, stopSpeaking } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { ItemArt } from '../ui/art'
+import { TopicArtView } from '../ui/topicArt'
 import { scoreFor, useViewport } from '../ui/hooks'
 import type { EngineProps } from './types'
 import './speak.css'
@@ -148,7 +149,7 @@ function ChooseGame({ q, say, onSolved }: EngineProps<SpeakQuestion>) {
     shakeTimer.current = window.setTimeout(() => setShake(null), 500)
     sfx.wrong()
     // 说那一张是什么，再问一次：That's a cat. Where is the dog?
-    say(`${thatIs(c.word, c.article)}. ${question}`)
+    say(`${c.that}. ${question}`)
   }
 
   // 还没量到之前（第一次画）先用画面大小估计
@@ -188,9 +189,13 @@ function ChooseGame({ q, say, onSolved }: EngineProps<SpeakQuestion>) {
                 data-correct={right ? 'true' : undefined}
                 aria-label={c.word}
               >
-                <span className="speak-emoji" style={{ fontSize: Math.round(card * 0.56) }} aria-hidden="true">
-                  {c.emoji}
-                </span>
+                {c.art ? (
+                  <TopicArtView kind={c.art} size={Math.round(card * 0.66)} />
+                ) : (
+                  <span className="speak-emoji" style={{ fontSize: Math.round(card * 0.56) }} aria-hidden="true">
+                    {c.emoji}
+                  </span>
+                )}
                 {showLabel && (
                   <span className="speak-choice-word" style={{ fontSize: label }}>
                     {c.word}
@@ -352,7 +357,9 @@ function TalkGame({ q, lang, say, onSolved }: EngineProps<SpeakQuestion>) {
         <span className="speak-grid" style={{ gridTemplateColumns: `repeat(${cols}, ${cell}px)` }}>
           {Array.from({ length: n }, (_, i) => (
             <span key={i} className="speak-cell" style={{ width: cell, height: cell }}>
-              {q.emoji ? (
+              {q.art ? (
+                <TopicArtView kind={q.art} size={cell * 0.9} />
+              ) : q.emoji ? (
                 <span className="speak-emoji" style={{ fontSize: cell * 0.78 }}>
                   {q.emoji}
                 </span>

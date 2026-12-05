@@ -7,16 +7,19 @@
 // 英文主题（动物、食物……）的题目在 englishTopics.ts，也用这个题型，多一种"听了以后点图"（choose）。
 
 import { pick, randInt, type Rng } from '../rng'
-import { colorWord, EN_NOUNS, nounWord, numberEnWord, type EnArticle } from '../english'
+import { colorWord, EN_NOUNS, nounWord, numberEnWord } from '../english'
 import type { BaseQuestion, ColorName, Difficulty, Item, ObjectKind } from '../types'
 import { OBJECTS } from './common'
+import type { TopicArt } from '../englishWords'
 
 /** 听了以后点图：一张图 */
 export interface SpeakChoice {
   word: string
   emoji: string
-  /** 点错的时候说那一张是什么：That's a cat / That's milk */
-  article: EnArticle
+  /** emoji 没有的东西（durian）用 app 自己画的图 */
+  art?: TopicArt
+  /** 点错的时候说那一张是什么：That's a cat / That's milk / Those are noodles */
+  that: string
 }
 
 export interface SpeakQuestion extends BaseQuestion {
@@ -27,6 +30,8 @@ export interface SpeakQuestion extends BaseQuestion {
   item: Item
   /** 有的话用 emoji 当图（取代 item） */
   emoji?: string
+  /** 有的话用 app 自己画的图（emoji 没有的东西） */
+  art?: TopicArt
   /** 画几个（数字题是几个，其他是 1） */
   count: number
   /** 要说的字（示范用） */

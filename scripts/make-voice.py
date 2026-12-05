@@ -16,6 +16,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 import time
 
@@ -34,6 +35,23 @@ TARGET_RMS = 0.17
 PEAK = 0.89
 # Opus 压缩（0 = 最大档、最好；1 = 最小档）：0.9 大约 37 kbps，说话很清楚
 COMPRESSION = 0.9
+# 自动发音念错的字，直接给音标（IPA）：rambutan 要念 ram-BOO-tən，自动的会念成 RAM-bə-tan
+PHONEMES = {"rambutan": "ɹæmbˈuːtən", "rambutans": "ɹæmbˈuːtənz"}
+
+
+def synth(kokoro, text: str):
+    words = set(re.findall(r"[a-z]+", text.lower()))
+    if not words & PHONEMES.keys():
+        return kokoro.create(text, voice=VOICE, speed=SPEED, lang="en-us")
+    ph = kokoro.tokenizer.phonemize(text, "en-us")
+    for word, ipa in PHONEMES.items():
+        if word not in words:
+            continue
+        auto = kokoro.tokenizer.phonemize(word, "en-us").strip(" .")
+        if auto not in ph:
+            raise SystemExit(f"{text!r}：找不到 {word} 的音标（{auto}）")
+        ph = ph.replace(auto, ipa)
+    return kokoro.create(ph, voice=VOICE, speed=SPEED, lang="en-us", is_phonemes=True)
 
 
 def trim_and_level(x: np.ndarray) -> np.ndarray:
@@ -88,7 +106,7 @@ def main() -> int:
     kokoro = Kokoro(os.path.join(args.model, "kokoro-v1.0.onnx"), os.path.join(args.model, "voices-v1.0.bin"))
     t0 = time.time()
     for i, it in enumerate(todo, 1):
-        samples, sr = kokoro.create(it["text"], voice=VOICE, speed=SPEED, lang="en-us")
+        samples, sr = synth(kokoro, it["text"])
         if sr != SR:
             raise SystemExit(f"想不到的取样率 {sr}")
         y = trim_and_level(np.asarray(samples, dtype=np.float32))

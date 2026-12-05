@@ -5,8 +5,8 @@
 // 要录哪些：voicePhraseList()，英文课会说的每一句。加了字、改了句子以后要重新录（scripts/make-voice.py，README 有写）。
 // 测试会检查：游戏会说的每一句都在清单里，清单里的每一句都有录音档。
 
-import { EN_COLORS, EN_NOUNS, itIs, numberEnWord, thatIs, type EnArticle } from './english'
-import { TOPIC_SKILLS, TOPIC_WORDS } from './englishWords'
+import { EN_COLORS, EN_NOUNS, itIs, numberEnWord, type EnArticle } from './english'
+import { findHow, TOPIC_SKILLS, TOPIC_WORDS, topicModel, topicThat } from './englishWords'
 import { enTryAgain, PRAISE, promptText, ui } from './i18n'
 import type { ColorName, ObjectKind } from './types'
 
@@ -81,12 +81,14 @@ export function voicePhraseList(): string[] {
   // 英文主题：跟着说、回答问题、听了以后点图（Where is the dog? / That's a cat.）
   for (const skill of TOPIC_SKILLS) {
     for (const w of TOPIC_WORDS[skill]) {
-      talk(w.word, itIs(w.word, w.article))
-      add(promptText({ key: 'enFind', word: w.word }, 'en'))
-      add(`${thatIs(w.word, w.article)}.`)
+      talk(w.word, topicModel(w))
+      const how = findHow(skill, w)
+      add(promptText({ key: 'enFind', word: w.word, ...(how ? { how } : {}) }, 'en'))
+      add(`${topicThat(w)}.`)
     }
   }
   add(promptText({ key: 'enWhatIs' }, 'en'))
+  add(promptText({ key: 'enWhatSport' }, 'en'))
   add(promptText({ key: 'enWhatColour' }, 'en'))
   for (const p of PRAISE.en) add(p)
   add(ui('micNotWorking', 'en'))
