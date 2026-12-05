@@ -207,6 +207,10 @@ export interface SessionLog {
   questions: number
   firstTryCorrect: number
   skills: SkillId[]
+  /** 练习 / 闯关 / 故事 / 小游戏（旧的记录没有 = 练习） */
+  kind?: 'practice' | 'level' | 'story' | 'game'
+  /** 每个游戏：做了几题、第一次就对几题（每周报告用；旧的记录没有） */
+  bySkill?: Partial<Record<SkillId, [questions: number, firstTry: number]>>
 }
 
 export interface ChildSettings {

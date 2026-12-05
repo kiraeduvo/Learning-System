@@ -16,6 +16,7 @@ import { ChildForm } from './Setup'
 import { AiSection, ChatLogSection } from './ParentAi'
 import { Section, Seg, Toggle } from './parentUi'
 import { sessionsToday } from './Home'
+import { WeeklyReportSection } from './WeeklyReport'
 
 function formatDate(ts: number): string {
   if (!ts) return '—'
@@ -463,6 +464,8 @@ export function Parent({ onBack }: { onBack: () => void }) {
               </div>
             ))}
         </Section>
+
+        <WeeklyReportSection child={child} />
 
         <Section title="学习设置">
           <div className="field">

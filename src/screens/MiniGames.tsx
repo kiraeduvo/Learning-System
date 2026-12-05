@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { coinsFor } from '../core/collection'
 import { praise, ui } from '../core/i18n'
+import { activityLog } from '../core/report'
 import { balloonRounds, memoryDeck, type Balloon, type MemoryCard, type MiniGameId } from '../core/minigames'
 import { defaultRng } from '../core/rng'
 import { speak, stopSpeaking } from '../services/speech'
@@ -90,9 +91,15 @@ function GameTop({ score, total, onExit }: { score: number; total: number; onExi
 /** 玩完：星星、金币存起来，去过关画面 */
 function useFinish(id: MiniGameId, onDone: (s: SessionSummary) => void) {
   const { updateChild } = useStore()
-  return (correct: number) => {
+  const [startedAt] = useState(() => Date.now())
+  return (correct: number, firstTry = correct) => {
     const coins = coinsFor({ correct })
-    updateChild((c) => ({ ...c, stars: c.stars + correct, coins: c.coins + coins }))
+    updateChild((c) => ({
+      ...c,
+      stars: c.stars + correct,
+      coins: c.coins + coins,
+      sessions: [...c.sessions, activityLog('game', startedAt, correct, firstTry)].slice(-200),
+    }))
     onDone({ stars: correct, sticker: null, allCollected: false, rewardReached: null, coins, minigame: id })
   }
 }
@@ -223,6 +230,7 @@ export function BalloonGame({ onDone, onExit }: { onDone: (s: SessionSummary) =>
   const [popped, setPopped] = useState<string | null>(null)
   const [wrong, setWrong] = useState<string | null>(null)
   const timers = useRef<number[]>([])
+  const misses = useRef(new Set<number>())
   const finish = useFinish('balloon', onDone)
   const round = rounds[index]
 
@@ -240,6 +248,7 @@ export function BalloonGame({ onDone, onExit }: { onDone: (s: SessionSummary) =>
     sfx.unlock()
     if (b.word !== round.word) {
       sfx.wrong()
+      misses.current.add(index)
       setWrong(b.word)
       timers.current.push(window.setTimeout(() => setWrong(null), 500))
       void speak(`${b.that} ${round.ask}`, 'en', rate)
@@ -251,7 +260,7 @@ export function BalloonGame({ onDone, onExit }: { onDone: (s: SessionSummary) =>
     timers.current.push(
       window.setTimeout(() => {
         setPopped(null)
-        if (index + 1 >= rounds.length) finish(rounds.length)
+        if (index + 1 >= rounds.length) finish(rounds.length, rounds.length - misses.current.size)
         else setIndex(index + 1)
       }, 1300),
     )

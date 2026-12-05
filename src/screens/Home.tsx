@@ -28,7 +28,8 @@ let greeted = false
 
 export function sessionsToday(child: ChildProfile, now = Date.now()): number {
   const today = dateKey(now)
-  return child.sessions.filter((s) => s.date === today).length
+  // 故事、小游戏不算在每天的练习次数里
+  return child.sessions.filter((s) => s.date === today && (s.kind ?? 'practice') !== 'story' && s.kind !== 'game').length
 }
 
 export function limitReached(child: ChildProfile): boolean {

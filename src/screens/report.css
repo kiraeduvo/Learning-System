@@ -1,0 +1,105 @@
+/* 家长区：每周报告 */
+
+.rp-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.rp-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.rp-day b {
+  font-size: 12px;
+  min-height: 15px;
+}
+.rp-bar-wrap {
+  width: 100%;
+  max-width: 34px;
+  height: 64px;
+  border-radius: 10px;
+  background: #f3ede4;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.rp-bar {
+  width: 100%;
+  background: var(--good);
+  border-radius: 10px;
+}
+.rp-day.on span:last-child {
+  color: var(--ink);
+  font-weight: 700;
+}
+.rp-trend {
+  font-size: 14px;
+  font-style: normal;
+  color: var(--ink-soft);
+}
+.rp-trend.up {
+  color: var(--good);
+}
+.rp-trend.down {
+  color: var(--bad);
+}
+.rp-tips {
+  margin: 12px 0;
+  padding: 10px 12px 10px 28px;
+  background: #fff4cc;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rp-skills h3 {
+  margin: 8px 0;
+}
+.rp-skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 92px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rp-skill-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rp-meter {
+  height: 10px;
+  border-radius: 99px;
+  background: #f3ede4;
+  overflow: hidden;
+}
+.rp-meter span {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+}
+.rp-meter span.good {
+  background: var(--good);
+}
+.rp-meter span.low {
+  background: var(--bad);
+}
+.rp-skill-num {
+  text-align: right;
+  font-size: 14px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.rp-more {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+  color: var(--ink-soft);
+}

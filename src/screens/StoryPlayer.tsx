@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { coinsFor } from '../core/collection'
+import { activityLog } from '../core/report'
 import { praise } from '../core/i18n'
 import {
   ACTOR_EMOJI,
@@ -63,6 +64,9 @@ export function StoryPlayer({
   const [wrong, setWrong] = useState<number | null>(null)
   const [solvedCount, setSolvedCount] = useState(0)
   const correct = useRef(0)
+  const firstTry = useRef(0)
+  const missed = useRef(false)
+  const startedAt = useRef(Date.now())
   const run = useRef(0)
   const page: StoryPage = story.pages[index]
 
@@ -86,7 +90,11 @@ export function StoryPlayer({
 
   const finish = useCallback(() => {
     const coins = coinsFor({ correct: correct.current }) + STORY_BONUS
-    updateChild((c) => ({ ...c, coins: c.coins + coins }))
+    updateChild((c) => ({
+      ...c,
+      coins: c.coins + coins,
+      sessions: [...c.sessions, activityLog('story', startedAt.current, correct.current, firstTry.current)].slice(-200),
+    }))
     onDone({ stars: correct.current, sticker: null, allCollected: false, rewardReached: null, coins, story: story.id })
   }, [onDone, story.id, updateChild])
 
@@ -115,6 +123,7 @@ export function StoryPlayer({
       }
       if (run.current !== my) return
       if (page.ask) {
+        missed.current = false
         setPhase('ask')
         void speak(page.ask.q, 'en', rate)
       } else {
@@ -134,6 +143,7 @@ export function StoryPlayer({
     if (phase !== 'ask' || !page.ask) return
     sfx.unlock()
     if (i !== page.ask.answer) {
+      missed.current = true
       sfx.wrong()
       setWrong(i)
       window.setTimeout(() => setWrong(null), 500)
@@ -144,6 +154,7 @@ export function StoryPlayer({
     sfx.correct()
     setPhase('solved')
     correct.current++
+    if (!missed.current) firstTry.current++
     setSolvedCount((n) => n + 1)
     updateChild((c) => ({ ...c, stars: c.stars + 1 }))
     void (async () => {
@@ -267,6 +278,7 @@ export function StoryPlayer({
                 setSpeaker(null)
                 if (!page.ask) next()
                 else {
+                  missed.current = false
                   setPhase('ask')
                   void speak(page.ask.q, 'en', rate)
                 }

@@ -9,7 +9,7 @@ import { coinsFor } from '../core/collection'
 import { LEVEL_QUESTIONS, nextLevel, starsFor, type LevelDef } from '../core/levels'
 import { defaultRng } from '../core/rng'
 import { pickNewSticker, type StickerDef } from '../core/stickers'
-import type { ChildProfile, Lang, Question, SkillId } from '../core/types'
+import type { ChildProfile, Lang, Question, SessionLog, SkillId } from '../core/types'
 import { ChoiceEngine } from '../engines/ChoiceEngine'
 import { ArithEngine } from '../engines/ArithEngine'
 import { CountEngine } from '../engines/CountEngine'
@@ -24,6 +24,16 @@ import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
 import { StarIcon, type Mood } from '../ui/art'
 import { Buddy } from '../ui/Buddy'
+
+/** 每个游戏做了几题、第一次就对几题 */
+function bySkillOf(results: { firstTry: boolean; skill: SkillId }[]): SessionLog['bySkill'] {
+  const out: NonNullable<SessionLog['bySkill']> = {}
+  for (const r of results) {
+    const [q, f] = out[r.skill] ?? [0, 0]
+    out[r.skill] = [q + 1, f + (r.firstTry ? 1 : 0)]
+  }
+  return out
+}
 
 export interface SessionSummary {
   stars: number
@@ -82,7 +92,7 @@ export function Session({
   // 离开练习后，庆祝动画的计时器不要再做事
   const exited = useRef(false)
   const nextTimer = useRef<number | undefined>(undefined)
-  const results = useRef<{ firstTry: boolean }[]>([])
+  const results = useRef<{ firstTry: boolean; skill: SkillId }[]>([])
   const [index, setIndex] = useState(0)
   const [question, setQuestion] = useState<Question | null>(null)
   const [mood, setMood] = useState<Mood>('happy')
@@ -157,6 +167,8 @@ export function Session({
             questions: completed,
             firstTryCorrect: firstTry,
             skills: [...new Set(plan.slice(0, completed))],
+            kind: (level ? 'level' : 'practice') as SessionLog['kind'],
+            bySkill: bySkillOf(results.current),
           },
         ].slice(-200),
       }))
@@ -176,7 +188,7 @@ export function Session({
   const onSolved = useCallback(
     (r: { score: number; firstTry: boolean }) => {
       if (!question) return
-      results.current.push({ firstTry: r.firstTry })
+      results.current.push({ firstTry: r.firstTry, skill: question.skill })
       sfx.correct()
       setMood('cheer')
       setCelebrate(true)
