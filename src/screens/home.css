@@ -1,0 +1,357 @@
+/* 主页（照 Dino AI）：风景里的小伙伴 + 下一步 + 🎤 + 底下 4 个分页 */
+
+.home.tabbed {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.home.tabbed[data-tab='buddy'] {
+  background: linear-gradient(180deg, #8fd3ff 0%, #c9ecff 45%, #e9f8ff 62%);
+}
+.home.tabbed .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+/* 风景：天空、太阳、云、山、草地（以后换成 Bobo 的视频） */
+.scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.scene-sun {
+  position: absolute;
+  right: 9%;
+  top: 11%;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6b0 0 45%, #ffd84a 46%);
+  box-shadow: 0 0 40px 12px rgba(255, 220, 90, 0.55);
+}
+.scene-cloud {
+  position: absolute;
+  width: 120px;
+  height: 36px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0.9;
+  animation: cloud-drift 38s linear infinite;
+}
+.scene-cloud::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: -22px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #fff;
+}
+.scene-cloud.c1 {
+  top: 16%;
+  left: -20%;
+}
+.scene-cloud.c2 {
+  top: 27%;
+  left: -40%;
+  transform: scale(0.7);
+  animation-duration: 55s;
+  animation-delay: -20s;
+}
+.scene-hill {
+  position: absolute;
+  border-radius: 50% 50% 0 0;
+}
+.scene-hill.h1 {
+  left: -20%;
+  bottom: 22%;
+  width: 90%;
+  height: 34%;
+  background: #8fd18b;
+}
+.scene-hill.h2 {
+  right: -25%;
+  bottom: 20%;
+  width: 95%;
+  height: 28%;
+  background: #74c374;
+}
+.scene-grass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26%;
+  background: linear-gradient(180deg, #6dbb5f, #58a84d);
+}
+
+.buddy-home {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0 10px;
+}
+.home.landscape .buddy-home {
+  flex-direction: row;
+  justify-content: center;
+  gap: 4vw;
+}
+.buddy-stage,
+.buddy-bubble,
+.next-btn,
+.mic-big,
+.buddy-home .reward-bar {
+  position: relative;
+  z-index: 1;
+}
+.buddy-stage {
+  order: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.home.landscape .buddy-stage {
+  order: 0;
+  flex: 0 1 auto;
+  align-self: stretch;
+}
+.buddy-hero {
+  line-height: 0;
+  transform-origin: 50% 100%;
+}
+.buddy-hero.idle {
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.buddy-hero.talking {
+  animation: buddy-talk 0.34s ease-in-out infinite;
+}
+.buddy-hero.cheer {
+  animation: buddy-jump 0.55s ease-in-out 3;
+}
+.buddy-side {
+  display: contents;
+}
+.home.landscape .buddy-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 46vw;
+}
+.buddy-bubble {
+  order: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92%, 440px);
+  padding: 14px 18px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.08);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--ink);
+}
+.buddy-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  border: 10px solid transparent;
+  border-top: 14px solid rgba(255, 255, 255, 0.95);
+  transform: translateX(-50%);
+}
+.home.landscape .buddy-bubble::after {
+  left: -20px;
+  bottom: auto;
+  top: 50%;
+  border: 10px solid transparent;
+  border-right: 14px solid rgba(255, 255, 255, 0.95);
+  transform: translateY(-50%);
+}
+.buddy-bubble .speaker {
+  font-size: 22px;
+}
+.next-btn {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--primary);
+  border-radius: 999px;
+  padding: 12px 40px 12px 30px;
+  box-shadow: 0 7px 0 var(--primary-dark);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+.next-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--primary-dark);
+}
+.next-btn.disabled {
+  background: #d5c8b6;
+  box-shadow: 0 7px 0 #b9ab98;
+  animation: none;
+}
+.mic-big {
+  order: 4;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  background: #ff8a3d;
+  border-radius: 999px;
+  padding: 10px 28px 10px 14px;
+  box-shadow: 0 6px 0 #d66a22;
+}
+.mic-big:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #d66a22;
+}
+.mic-big-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  font-size: 26px;
+}
+.mic-big .chat-tile-lock {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  font-size: 22px;
+}
+.buddy-home .reward-bar {
+  order: 5;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+/* 其他分页 */
+.tab-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 2px 14px;
+}
+.learn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.learn-actions .play-btn {
+  font-size: 30px;
+  padding: 10px 34px 10px 26px;
+}
+
+/* 底下的分页列 */
+.tabbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+  margin: 0 calc(-1 * (var(--safe-right) + 16px)) 0 calc(-1 * (var(--safe-left) + 16px));
+  padding: 6px calc(var(--safe-right) + 10px) calc(var(--safe-bottom) + 6px) calc(var(--safe-left) + 10px);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 22px 22px 0 0;
+}
+.tab-btn {
+  flex: 1;
+  max-width: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0;
+  border-radius: 16px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tab-btn.on {
+  color: var(--ink);
+  background: #fff1d6;
+}
+.tab-icon {
+  font-size: 28px;
+  line-height: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+}
+.tab-btn.on .tab-icon {
+  animation: tab-hop 0.4s ease-out;
+}
+.home.landscape .tabbar {
+  padding-top: 3px;
+}
+.home.landscape .tab-btn {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.03, 0.97);
+  }
+}
+@keyframes buddy-talk {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.02, 0.98);
+  }
+}
+@keyframes buddy-jump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-18%) scale(1.04);
+  }
+}
+@keyframes cloud-drift {
+  to {
+    translate: 170vw 0;
+  }
+}
+@keyframes tab-hop {
+  50% {
+    transform: translateY(-6px) scale(1.15);
+  }
+}

@@ -308,6 +308,14 @@ type UiKey =
   | 'checkin'
   | 'lessons'
   | 'songs'
+  | 'tabLearn'
+  | 'tabExplore'
+  | 'tabPlay'
+  | 'nextPractice'
+  | 'goLevel'
+  | 'nextRest'
+  | 'btnPractice'
+  | 'btnLevel'
   | 'stampedToday'
   | 'streakDays'
   | 'streakBonus'
@@ -367,6 +375,14 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   raceGame: { zh: '跟怪兽赛跑', ms: 'Lumba dengan raksasa', en: 'Race the monster' },
   lessons: { zh: '动画课', ms: 'Kelas animasi', en: 'Lessons' },
   songs: { zh: '儿歌', ms: 'Lagu', en: 'Songs' },
+  tabLearn: { zh: '课程', ms: 'Kelas', en: 'Learn' },
+  tabExplore: { zh: '探索', ms: 'Teroka', en: 'Explore' },
+  tabPlay: { zh: '游戏', ms: 'Main', en: 'Play' },
+  nextPractice: { zh: '{name}，我们来做今天的练习吧！', ms: '{name}, jom buat latihan hari ini!', en: "{name}, let's do today's practice!" },
+  goLevel: { zh: '{name}，我们去闯第 {n} 关吧！', ms: '{name}, jom main tahap {n}!', en: "{name}, let's play level {n}!" },
+  nextRest: { zh: '今天练得很棒！来听个故事吧！', ms: 'Hebat hari ini! Jom dengar cerita!', en: "Great job today! Let's listen to a story!" },
+  btnPractice: { zh: '今天的练习', ms: 'Latihan hari ini', en: "Today's practice" },
+  btnLevel: { zh: '第 {n} 关', ms: 'Tahap {n}', en: 'Level {n}' },
   checkin: { zh: '打卡', ms: 'Kalendar', en: 'Calendar' },
   stampedToday: { zh: '今天盖章了！', ms: 'Cop hari ini sudah dapat!', en: 'You got today’s stamp!' },
   streakDays: { zh: '连续 {n} 天', ms: '{n} hari berturut-turut', en: '{n} days in a row' },

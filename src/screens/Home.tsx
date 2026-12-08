@@ -1,10 +1,15 @@
-// 主页：一个大大的"开始"按钮 + 游戏 + 贴纸册
+// 主页（照 Dino AI 的样子）：底下 4 个分页
+//   主角：小伙伴站在风景里，说话气泡告诉孩子下一步做什么 + 一个大按钮；大的 🎤 聊天按钮
+//   课程：数学 / 英文、闯关地图、动画课、每一种练习
+//   探索：故事、儿歌、聊天、打卡、贴纸册
+//   游戏：小游戏、盲盒、换装
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { streakOn } from '../core/checkin'
 import { dateKey } from '../core/dates'
 import { ui } from '../core/i18n'
 import { unlockedSkills } from '../core/learning'
+import { currentLevel, levelsFor, type LevelDef } from '../core/levels'
 import { CHARACTER_NAMES } from '../core/outfits'
 import { skillSubject } from '../core/skills'
 import type { ChildProfile, SkillId, Subject } from '../core/types'
@@ -26,8 +31,25 @@ import './story.css'
 import './minigames.css'
 import './checkin.css'
 import './lesson.css'
+import './home.css'
 
 let greeted = false
+type Tab = 'buddy' | 'learn' | 'explore' | 'play'
+/** 从别的画面回来，停在刚才的分页 */
+let lastTab: Tab = 'buddy'
+
+export type NextAction = { kind: 'practice' } | { kind: 'level'; level: LevelDef } | { kind: 'rest' }
+
+/** 打开 app 的时候，小伙伴建议的下一步（只给一个选择） */
+export function nextAction(child: ChildProfile, now = Date.now()): NextAction {
+  if (limitReached(child)) return { kind: 'rest' }
+  if (!child.checkins.includes(dateKey(now))) return { kind: 'practice' }
+  const subject = child.settings.subject
+  const level = currentLevel(subject, child.levels)
+  const list = levelsFor(subject)
+  if (child.levels[level.id] > 0 && level.id === list[list.length - 1].id) return { kind: 'practice' }
+  return { kind: 'level', level }
+}
 
 export function sessionsToday(child: ChildProfile, now = Date.now()): number {
   const today = dateKey(now)
@@ -51,6 +73,7 @@ export function Home({
   onCheckin,
   onLessons,
   onSongs,
+  onLevel,
   onWardrobe,
   onParent,
   onPickChild,
@@ -65,6 +88,7 @@ export function Home({
   onCheckin: () => void
   onLessons: () => void
   onSongs: () => void
+  onLevel: (level: LevelDef) => void
   onWardrobe: () => void
   onParent: () => void
   onPickChild: () => void
@@ -85,12 +109,35 @@ export function Home({
   const rate = child?.settings.speechRate ?? 0.9
   const name = child?.name ?? ''
 
+  const [tab, setTabState] = useState<Tab>(lastTab)
+  const setTab = (t: Tab) => {
+    sfx.unlock()
+    sfx.tap()
+    lastTab = t
+    setTabState(t)
+  }
+  const [talking, setTalking] = useState(false)
+  const [cheer, setCheer] = useState(false)
+  const action = child ? nextAction(child) : null
+  const bubble = !child || !action
+    ? ''
+    : action.kind === 'practice'
+      ? ui('nextPractice', lang, { name })
+      : action.kind === 'level'
+        ? ui('goLevel', lang, { name, n: action.level.number })
+        : ui('nextRest', lang)
+  const say = (text: string) => {
+    setTalking(true)
+    void speak(text, lang, rate).finally(() => setTalking(false))
+  }
+
   useEffect(() => {
-    if (greeted || !name) return
+    if (greeted || !name || !bubble) return
     greeted = true
-    const t = window.setTimeout(() => speak(ui('hello', lang, { name }), lang, rate), 500)
+    const t = window.setTimeout(() => say(bubble), 500)
     return () => window.clearTimeout(t)
-  }, [name, lang, rate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, bubble])
 
   if (!child) return null
   const done = limitReached(child)
@@ -116,10 +163,46 @@ export function Home({
   }
 
   const landscape = w > h
-  const tile = Math.round(landscape ? Math.min((w * 0.55) / 4.4, h / 3.6, 140) : Math.min(w / 3.6, h / 5.8, 140))
+  const tile = Math.round(landscape ? Math.min((w - 80) / 5.4, (h - 190) / 2.3, 140) : Math.min((w - 40) / 3.3, h / 6, 140))
+  const buddyName = CHARACTER_NAMES[child.avatar][lang]
+  const today = dateKey(Date.now())
+  const streak = streakOn(child.checkins, today)
+
+  const goNext = () => {
+    sfx.unlock()
+    sfx.tap()
+    if (!action || action.kind === 'rest') onStories()
+    else if (action.kind === 'level') {
+      if (done) speak(ui('doneForToday', lang), lang, rate)
+      else onLevel(action.level)
+    } else play()
+  }
+  const tap = (fn: () => void) => () => {
+    sfx.unlock()
+    sfx.tap()
+    fn()
+  }
+  const Tile = ({ cls, onClick, data, children }: { cls: string; onClick: () => void; data: string; children: ReactNode }) => (
+    <button type="button" className={`game-tile ${cls}`} style={{ width: tile, height: tile }} onClick={onClick} {...{ [data]: '' }}>
+      {children}
+    </button>
+  )
+  const Emoji = ({ e }: { e: string }) => <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>{e}</span>
+  const buddySize = Math.round(landscape ? Math.min(h * 0.5, w * 0.3, 260) : Math.min(w * 0.6, h * 0.3, 280))
+
+  const chatTile = (
+    <Tile cls="chat-tile" onClick={tap(onChat)} data="data-chat-tile">
+      <Buddy character={child.avatar} outfit={child.outfit} size={tile * 0.58} mood="happy" />
+      <span className="chat-tile-bubble" style={{ fontSize: tile * 0.24 }}>
+        💬
+      </span>
+      {hasKey === false && <span className="chat-tile-lock">🔒</span>}
+      <span className="tile-label">{ui('chatTile', lang, { buddy: buddyName })}</span>
+    </Tile>
+  )
 
   return (
-    <div className={`screen home ${landscape ? 'landscape' : ''}`}>
+    <div className={`screen home tabbed ${landscape ? 'landscape' : ''}`} data-tab={tab}>
       <header className="topbar">
         <button
           type="button"
@@ -156,51 +239,74 @@ export function Home({
         </button>
       </header>
 
-      <main className="home-main">
-        <section className="hero">
-          <button
-            type="button"
-            className="mascot-btn"
-            onClick={() => {
-              sfx.unlock()
-              speak(ui('hello', lang, { name: child.name }), lang, rate)
-            }}
-            aria-label="mascot"
-          >
-            <Buddy character={child.avatar} outfit={child.outfit} size={Math.min(h * 0.22, w * 0.34, 190)} mood="happy" />
-          </button>
-          <button type="button" className={`play-btn ${done ? 'disabled' : ''}`} onClick={() => play()}>
-            <span className="play-tri">▶</span>
-            <span>{ui('play', lang)}</span>
-          </button>
-          <button
-            type="button"
-            className="map-btn"
-            onClick={() => {
-              sfx.unlock()
-              sfx.tap()
-              onMap()
-            }}
-            data-map
-          >
-            <span className="map-btn-emoji">🗺️</span>
-            <span>{ui('adventure', lang)}</span>
-          </button>
-          {done && <p className="done-note">{ui('doneForToday', lang)}</p>}
-          {reward && (
-            <div className="reward-bar" aria-label="reward goal">
-              <span className="reward-gift">🎁</span>
-              <span className="reward-track">
-                <span className="reward-fill" style={{ width: `${(rewardProgress / reward.goalStars) * 100}%` }} />
+      {tab === 'buddy' && (
+        <main className="buddy-home" data-buddy-home>
+          <div className="scene" aria-hidden="true">
+            <span className="scene-sun" />
+            <span className="scene-cloud c1" />
+            <span className="scene-cloud c2" />
+            <span className="scene-hill h1" />
+            <span className="scene-hill h2" />
+            <span className="scene-grass" />
+          </div>
+          <div className="buddy-stage">
+            <button
+              type="button"
+              className={`buddy-hero ${talking ? 'talking' : ''} ${cheer ? 'cheer' : 'idle'}`}
+              onClick={() => {
+                sfx.unlock()
+                setCheer(true)
+                window.setTimeout(() => setCheer(false), 1600)
+                say(bubble)
+              }}
+              aria-label="mascot"
+              data-mascot
+            >
+              <Buddy character={child.avatar} outfit={child.outfit} size={buddySize} mood={cheer ? 'cheer' : 'happy'} />
+            </button>
+          </div>
+          <div className="buddy-side">
+            <button type="button" className="buddy-bubble" onClick={() => say(bubble)} data-bubble>
+              <span className="speaker">🔊</span>
+              <span>{bubble}</span>
+            </button>
+            <button
+              type="button"
+              className={`next-btn ${done && action?.kind !== 'rest' ? 'disabled' : ''}`}
+              onClick={goNext}
+              data-next-action={action?.kind}
+            >
+              <span className="play-tri">▶</span>
+              <span>
+                {action?.kind === 'level'
+                  ? ui('btnLevel', lang, { n: action.level.number })
+                  : action?.kind === 'rest'
+                    ? ui('stories', lang)
+                    : ui('btnPractice', lang)}
               </span>
-              <span className="reward-count">
-                {rewardProgress}/{reward.goalStars}
-              </span>
-            </div>
-          )}
-        </section>
+            </button>
+            <button type="button" className="mic-big" onClick={tap(onChat)} data-chat-big>
+              <span className="mic-big-icon">🎤</span>
+              <span>{ui('chatTile', lang, { buddy: buddyName })}</span>
+              {hasKey === false && <span className="chat-tile-lock">🔒</span>}
+            </button>
+            {reward && (
+              <div className="reward-bar" aria-label="reward goal">
+                <span className="reward-gift">🎁</span>
+                <span className="reward-track">
+                  <span className="reward-fill" style={{ width: `${(rewardProgress / reward.goalStars) * 100}%` }} />
+                </span>
+                <span className="reward-count">
+                  {rewardProgress}/{reward.goalStars}
+                </span>
+              </div>
+            )}
+          </div>
+        </main>
+      )}
 
-        <section className="games">
+      {tab === 'learn' && (
+        <main className="tab-page" data-tab-page="learn">
           <div className="subject-tabs" role="tablist">
             {(['math', 'english'] as const).map((sub) => (
               <button
@@ -217,87 +323,24 @@ export function Home({
               </button>
             ))}
           </div>
+          <div className="learn-actions">
+            <button type="button" className={`play-btn ${done ? 'disabled' : ''}`} onClick={() => play()} data-play>
+              <span className="play-tri">▶</span>
+              <span>{ui('play', lang)}</span>
+            </button>
+            <button type="button" className="map-btn" onClick={tap(onMap)} data-map>
+              <span className="map-btn-emoji">🗺️</span>
+              <span>{ui('adventure', lang)}</span>
+            </button>
+          </div>
+          {done && <p className="done-note">{ui('doneForToday', lang)}</p>}
           <div className="games-grid" style={{ gridTemplateColumns: `repeat(auto-fill, ${tile}px)` }}>
-            {subject === 'english' && (
-              <button
-                type="button"
-                className="game-tile chat-tile"
-                style={{ width: tile, height: tile }}
-                onClick={() => {
-                  sfx.unlock()
-                  sfx.tap()
-                  onChat()
-                }}
-                data-chat-tile
-              >
-                <Buddy character={child.avatar} outfit={child.outfit} size={tile * 0.58} mood="happy" />
-                <span className="chat-tile-bubble" style={{ fontSize: tile * 0.24 }}>
-                  💬
-                </span>
-                {hasKey === false && <span className="chat-tile-lock">🔒</span>}
-                <span className="tile-label">{ui('chatTile', lang, { buddy: CHARACTER_NAMES[child.avatar][lang] })}</span>
-              </button>
-            )}
-            {subject === 'english' && (
-              <button
-                type="button"
-                className="game-tile story-tile"
-                style={{ width: tile, height: tile }}
-                onClick={() => {
-                  sfx.unlock()
-                  sfx.tap()
-                  onStories()
-                }}
-                data-story-tile
-              >
-                <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>📖</span>
-                <span className="tile-label">{ui('stories', lang)}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className="game-tile lesson-tile"
-              style={{ width: tile, height: tile }}
-              onClick={() => {
-                sfx.unlock()
-                sfx.tap()
-                onSongs()
-              }}
-              data-songs-tile
-            >
-              <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>🎵</span>
-              <span className="tile-label">{ui('songs', lang)}</span>
-            </button>
             {subject === 'math' && (
-              <button
-                type="button"
-                className="game-tile lesson-tile"
-                style={{ width: tile, height: tile }}
-                onClick={() => {
-                  sfx.unlock()
-                  sfx.tap()
-                  onLessons()
-                }}
-                data-lesson-tile
-              >
-                <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>🎬</span>
+              <Tile cls="lesson-tile" onClick={tap(onLessons)} data="data-lesson-tile">
+                <Emoji e="🎬" />
                 <span className="tile-label">{ui('lessons', lang)}</span>
-              </button>
+              </Tile>
             )}
-            <button
-              type="button"
-              className="game-tile minigame-tile"
-              style={{ width: tile, height: tile }}
-              onClick={() => {
-                sfx.unlock()
-                sfx.tap()
-                onMiniGames()
-              }}
-              data-minigame-tile
-            >
-              <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>🎮</span>
-              <span className="tile-label">{ui('miniGames', lang)}</span>
-            </button>
             {games.map((s) => (
               <button
                 key={s.id}
@@ -310,16 +353,56 @@ export function Home({
                 <SkillIcon skill={s} size={tile} />
               </button>
             ))}
-            <button
-              type="button"
-              className="game-tile wardrobe-tile"
-              style={{ width: tile, height: tile }}
-              onClick={() => {
-                sfx.tap()
-                onWardrobe()
-              }}
-              data-wardrobe
-            >
+          </div>
+        </main>
+      )}
+
+      {tab === 'explore' && (
+        <main className="tab-page" data-tab-page="explore">
+          <div className="games-grid" style={{ gridTemplateColumns: `repeat(auto-fill, ${tile}px)` }}>
+            <Tile cls="story-tile" onClick={tap(onStories)} data="data-story-tile">
+              <Emoji e="📖" />
+              <span className="tile-label">{ui('stories', lang)}</span>
+            </Tile>
+            <Tile cls="lesson-tile" onClick={tap(onSongs)} data="data-songs-tile">
+              <Emoji e="🎵" />
+              <span className="tile-label">{ui('songs', lang)}</span>
+            </Tile>
+            {chatTile}
+            <Tile cls="checkin-tile" onClick={tap(onCheckin)} data="data-checkin-tile">
+              <Emoji e="📅" />
+              <span className="tile-label">
+                {ui('checkin', lang)}
+                {streak > 1 && ` 🔥${streak}`}
+              </span>
+              {child.checkins.includes(today) && <span className="checkin-tile-done">✓</span>}
+            </Tile>
+            <Tile cls="sticker-tile" onClick={tap(onStickers)} data="data-sticker-tile">
+              <span className="sticker-tile-icon" style={{ fontSize: tile * 0.4 }}>
+                📒
+              </span>
+              <span className="tile-label">{ui('stickers', lang)}</span>
+            </Tile>
+          </div>
+        </main>
+      )}
+
+      {tab === 'play' && (
+        <main className="tab-page" data-tab-page="play">
+          <div className="games-grid" style={{ gridTemplateColumns: `repeat(auto-fill, ${tile}px)` }}>
+            <Tile cls="minigame-tile" onClick={tap(onMiniGames)} data="data-minigame-tile">
+              <Emoji e="🎮" />
+              <span className="tile-label">{ui('miniGames', lang)}</span>
+            </Tile>
+            <Tile cls="box-tile" onClick={tap(onBoxes)} data="data-box-tile">
+              <GiftBox size={tile * 0.52} color="#ff7aa2" dark="#d9557f" />
+              <span className="tile-label">{ui('mysteryBox', lang)}</span>
+              <span className="box-tile-coins">
+                <CoinIcon size={16} />
+                {child.coins}
+              </span>
+            </Tile>
+            <Tile cls="wardrobe-tile" onClick={tap(onWardrobe)} data="data-wardrobe">
               <Buddy character={child.avatar} outfit={child.outfit} size={tile * 0.62} />
               <span className="tile-label">{ui('dressUp', lang)}</span>
               {hasUnseenOutfits(child.id, child.stars) && (
@@ -327,60 +410,34 @@ export function Home({
                   NEW
                 </span>
               )}
-            </button>
-            <button
-              type="button"
-              className="game-tile box-tile"
-              style={{ width: tile, height: tile }}
-              onClick={() => {
-                sfx.unlock()
-                sfx.tap()
-                onBoxes()
-              }}
-              data-box-tile
-            >
-              <GiftBox size={tile * 0.52} color="#ff7aa2" dark="#d9557f" />
-              <span className="tile-label">{ui('mysteryBox', lang)}</span>
-              <span className="box-tile-coins">
-                <CoinIcon size={16} />
-                {child.coins}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="game-tile checkin-tile"
-              style={{ width: tile, height: tile }}
-              onClick={() => {
-                sfx.unlock()
-                sfx.tap()
-                onCheckin()
-              }}
-              data-checkin-tile
-            >
-              <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>📅</span>
-              <span className="tile-label">
-                {ui('checkin', lang)}
-                {streakOn(child.checkins, dateKey(Date.now())) > 1 && ` 🔥${streakOn(child.checkins, dateKey(Date.now()))}`}
-              </span>
-              {child.checkins.includes(dateKey(Date.now())) && <span className="checkin-tile-done">✓</span>}
-            </button>
-            <button
-              type="button"
-              className="game-tile sticker-tile"
-              style={{ width: tile, height: tile }}
-              onClick={() => {
-                sfx.tap()
-                onStickers()
-              }}
-            >
-              <span className="sticker-tile-icon" style={{ fontSize: tile * 0.4 }}>
-                📒
-              </span>
-              <span className="tile-label">{ui('stickers', lang)}</span>
-            </button>
+            </Tile>
           </div>
-        </section>
-      </main>
+        </main>
+      )}
+
+      <nav className="tabbar" role="tablist">
+        {(
+          [
+            ['buddy', '🏠', buddyName],
+            ['learn', '📚', ui('tabLearn', lang)],
+            ['explore', '🔭', ui('tabExplore', lang)],
+            ['play', '🎮', ui('tabPlay', lang)],
+          ] as const
+        ).map(([id, icon, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className={`tab-btn ${tab === id ? 'on' : ''}`}
+            onClick={() => setTab(id)}
+            data-tab-btn={id}
+          >
+            <span className="tab-icon">{id === 'buddy' ? <Avatar id={child.avatar} size={30} /> : icon}</span>
+            <span className="tab-label">{label}</span>
+          </button>
+        ))}
+      </nav>
 
       {gate && (
         <ParentGate

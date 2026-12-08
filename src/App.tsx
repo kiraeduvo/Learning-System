@@ -218,6 +218,7 @@ export default function App() {
           onCheckin={() => setScreen({ name: 'checkin' })}
           onLessons={() => setScreen({ name: 'lessons' })}
           onSongs={() => setScreen({ name: 'songs' })}
+          onLevel={startLevel}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}
           onPickChild={() => setScreen({ name: 'pick' })}
