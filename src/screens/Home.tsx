@@ -50,6 +50,7 @@ export function Home({
   onStickers,
   onCheckin,
   onLessons,
+  onSongs,
   onWardrobe,
   onParent,
   onPickChild,
@@ -63,6 +64,7 @@ export function Home({
   onStickers: () => void
   onCheckin: () => void
   onLessons: () => void
+  onSongs: () => void
   onWardrobe: () => void
   onParent: () => void
   onPickChild: () => void
@@ -252,6 +254,20 @@ export function Home({
                 <span className="tile-label">{ui('stories', lang)}</span>
               </button>
             )}
+            <button
+              type="button"
+              className="game-tile lesson-tile"
+              style={{ width: tile, height: tile }}
+              onClick={() => {
+                sfx.unlock()
+                sfx.tap()
+                onSongs()
+              }}
+              data-songs-tile
+            >
+              <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>🎵</span>
+              <span className="tile-label">{ui('songs', lang)}</span>
+            </button>
             {subject === 'math' && (
               <button
                 type="button"

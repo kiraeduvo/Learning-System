@@ -6,6 +6,7 @@ import type { LevelDef } from './core/levels'
 import { Checkin } from './screens/Checkin'
 import { LESSON_BY_ID, type Lesson } from './core/lessons'
 import { LessonList, LessonPlayer } from './screens/LessonPlayer'
+import { Songs } from './screens/Songs'
 import type { SkillId } from './core/types'
 import { Chat } from './screens/Chat'
 import { STORY_BY_ID, type Story } from './core/stories'
@@ -41,6 +42,7 @@ type Screen =
   | { name: 'reward'; summary: SessionSummary; chat?: { canAgain: boolean } }
   | { name: 'checkin' }
   | { name: 'lessons' }
+  | { name: 'songs' }
   | { name: 'lesson'; lesson: Lesson; run: number }
   | { name: 'stickers' }
   | { name: 'wardrobe' }
@@ -66,8 +68,11 @@ export default function App() {
   useEffect(() => {
     if (!settings) music.setMode('off')
     else if (screen.name === 'session') music.setMode(settings.musicInGames ? 'game' : 'off')
-    // 聊天要一直听孩子说话，不放音乐
-    else if (screen.name === 'parent' || screen.name === 'chat') music.setMode('off')
+    // 聊天要一直听孩子说话，不放音乐；儿歌自己唱
+    else if (screen.name === 'parent' || screen.name === 'chat' || screen.name === 'songs') music.setMode('off')
+    else if (screen.name === 'map') music.setMode('map')
+    else if (screen.name === 'stories' || screen.name === 'story') music.setMode('story')
+    else if (screen.name === 'minigame' || screen.name === 'lesson') music.setMode('game')
     else music.setMode('menu')
   }, [screen.name, settings])
 
@@ -181,6 +186,8 @@ export default function App() {
       return <MapScreen onBack={home} onPlayLevel={startLevel} />
     case 'wardrobe':
       return <Wardrobe onBack={home} />
+    case 'songs':
+      return <Songs onBack={home} />
     case 'lessons':
       return <LessonList onBack={home} onPick={startLesson} />
     case 'lesson':
@@ -210,6 +217,7 @@ export default function App() {
           onStickers={() => setScreen({ name: 'stickers' })}
           onCheckin={() => setScreen({ name: 'checkin' })}
           onLessons={() => setScreen({ name: 'lessons' })}
+          onSongs={() => setScreen({ name: 'songs' })}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}
           onPickChild={() => setScreen({ name: 'pick' })}

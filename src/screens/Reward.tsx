@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { ui } from '../core/i18n'
 import { outfitText, unlockedBetween } from '../core/outfits'
 import { speak } from '../services/speech'
+import { music } from '../services/music'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
 import { CoinIcon, ItemArt, StarIcon } from '../ui/art'
@@ -39,7 +40,7 @@ export function Reward({
   const [newOutfits] = useState(() => (child ? unlockedBetween(child.stars - summary.stars, child.stars) : []))
 
   useEffect(() => {
-    sfx.win()
+    if (!music.jingle()) sfx.win()
     const lv = summary.level
     const lines = lv
       ? [ui(lv.stars > 0 ? 'levelClear' : 'levelTryAgain', lang, { n: lv.def.number })]

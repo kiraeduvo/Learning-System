@@ -244,3 +244,28 @@
     transform: translateY(-5px) scale(1.03, 0.97);
   }
 }
+
+/* 儿歌 */
+.songs .lesson-cards {
+  flex: none;
+}
+.lesson-card.song-on {
+  outline: 5px solid #ffb547;
+  animation: lv-bounce 1s ease-in-out infinite;
+}
+.song-lyrics {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 22px;
+  padding: 14px 18px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.08);
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 22px;
+  line-height: 1.45;
+  text-align: center;
+}
+.song-lyrics p {
+  margin: 0 0 4px;
+}
