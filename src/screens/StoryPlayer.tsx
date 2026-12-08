@@ -167,7 +167,7 @@ export function StoryPlayer({
   if (!child) return null
   const landscape = w > h
   const scene = Math.floor(landscape ? Math.min(h - 100, w * 0.58) : Math.min(w - 32, h * 0.56))
-  const actorSize = scene * 0.26
+  const actorSize = scene * (artUrl('lily-happy') ? 0.32 : 0.26)
   const ask = page.ask
   const showAsk = phase !== 'lines' && ask
   const bgUrl = artUrl(`bg-${page.bg}`)

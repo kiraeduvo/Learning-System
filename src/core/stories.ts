@@ -70,7 +70,15 @@ export interface Story {
 }
 
 /** public/story/ 里已经有的图（名字，例如 lily-happy、bg-park） */
-export const STORY_ART = new Set<string>([])
+export const STORY_ART = new Set<string>([
+  'bg-park',
+  'bg-beach',
+  'bg-bedroom',
+  ...(['lily', 'tom'] as const).flatMap((w) => ['happy', 'talk', 'wow', 'sad'].map((f) => `${w}-${f}`)),
+  'pip-happy',
+  'pip-bark',
+  'pip-sad',
+])
 
 export function artUrl(name: string): string | null {
   return STORY_ART.has(name) ? `${import.meta.env.BASE_URL}story/${name}.webp` : null
