@@ -9,11 +9,28 @@
 上传到：https://github.com/kiraeduvo/Learning-System/upload/ccr-229f2d28-bi1yzf/art-inbox （说明栏打 `[skip ci]`），
 文件名不用改，我会改好。
 
-## 第一张（共同风格 + 角色）
+## 先选画风（Bobo 的图、视频、以后的角色都用同一个）
+
+**A：3D 卡通（像 Dino AI，推荐）**
 
 ```
-Cute anime-style chibi character for a children's learning app, soft clean line art,
-gentle cel shading, pastel colours, big shiny eyes, friendly and kind.
+Cute 3D animated cartoon style, like a modern animated family film: soft rounded shapes,
+smooth slightly glossy materials, soft warm lighting, big shiny expressive eyes,
+bright friendly colours, made for young children.
+```
+
+**B：日系 2D（跟故事的 Lily、Tom、Pip 一样）**
+
+```
+Cute anime style for a children's learning app, soft clean line art, gentle cel shading,
+pastel colours, big shiny eyes, friendly and kind.
+```
+
+Bobo 会动的视频（主页）在 `video-prompts.md`，要先有这里的第一张图。
+
+## 第一张（先贴选好的画风，再贴这一段）
+
+```
 Full body, standing, facing the viewer, centred, the whole body inside the picture
 with space around it. Plain pure white background, no shadow, no floor, no text.
 
