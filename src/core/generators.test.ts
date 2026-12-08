@@ -11,6 +11,8 @@ const LANGS: Lang[] = ['zh', 'ms', 'en']
 function itemKey(o: ChoiceQuestion['options'][number]): string {
   if (o.type === 'numeral') return `n${o.value}`
   if (o.type === 'group') return `g${o.item.kind}${o.count}`
+  if (o.type === 'money') return `m${o.notes.join('+')}`
+  if (o.type === 'clock') return `c${o.hour}:${o.minute}`
   return `i${o.item.kind}${o.item.color ?? ''}${o.item.scale ?? ''}`
 }
 

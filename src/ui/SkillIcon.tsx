@@ -1,6 +1,7 @@
 import type { SkillDef } from '../core/skills'
 import { OBJ, RefArt } from '../engines/positionArt'
 import { Basket, ItemArt } from './art'
+import { ClockArt, NoteArt } from './moneyClockArt'
 
 /** 主页游戏格子上的小图 */
 export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
@@ -45,6 +46,21 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
         <span className="skill-icon">
           <ItemArt item={{ kind: 'balloon', color: 'green' }} size={s * 0.52} />
           <ItemArt item={{ kind: 'balloon', color: 'green' }} size={s * 0.28} />
+        </span>
+      )
+    case 'money':
+      return (
+        <span className="skill-icon column">
+          <NoteArt value={10} width={s * 0.62} />
+          <span style={{ marginTop: -s * 0.18, marginLeft: s * 0.12 }}>
+            <NoteArt value={5} width={s * 0.62} />
+          </span>
+        </span>
+      )
+    case 'clock':
+      return (
+        <span className="skill-icon">
+          <ClockArt hour={3} minute={0} size={s * 0.66} />
         </span>
       )
     case 'shapes':

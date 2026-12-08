@@ -37,6 +37,8 @@ export type SkillId =
   | 'engPronouns'
   | 'engLetters'
   | 'engPhonics'
+  | 'money'
+  | 'clock'
 
 export type Difficulty = 1 | 2 | 3
 
@@ -85,6 +87,10 @@ export type Prompt =
   | { key: 'whichBiggest' }
   | { key: 'whichSmallest' }
   | { key: 'findShape'; shape: ShapeKind }
+  /** 哪一个是 5 令吉？ */
+  | { key: 'findMoney'; amount: number }
+  /** 哪一个钟是 3 点（半）？ */
+  | { key: 'findClock'; hour: number; minute: 0 | 30 }
   | { key: 'sortByColor' }
   | { key: 'sortByShape' }
   | { key: 'whatNext' }
@@ -136,6 +142,10 @@ export type ChoiceOption =
   | { type: 'numeral'; value: number }
   | { type: 'item'; item: Item }
   | { type: 'group'; item: Item; count: number }
+  /** 钱：一张或一叠钞票（令吉） */
+  | { type: 'money'; notes: number[] }
+  /** 时钟 */
+  | { type: 'clock'; hour: number; minute: 0 | 30 }
 
 export interface ChoiceQuestion extends BaseQuestion {
   engine: 'choice'

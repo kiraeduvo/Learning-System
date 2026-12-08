@@ -118,6 +118,15 @@ export const AREAS: AreaDef[] = [
     skills: ['count10', 'numeral10', 'trace'],
   },
   {
+    id: 'life',
+    subject: 'math',
+    nameZh: '钱和时间',
+    nameEn: 'Money & Time',
+    emoji: '⏰',
+    color: '#fbe6c8',
+    skills: ['money', 'clock'],
+  },
+  {
     id: 'plus',
     subject: 'math',
     nameZh: '加减法岛',

@@ -130,6 +130,24 @@ export function promptText(p: Prompt, lang: Lang): string {
       if (lang === 'zh') return `找出${SHAPE_WORDS[p.shape].zh}`
       if (lang === 'ms') return `Cari ${SHAPE_WORDS[p.shape].ms}`
       return `Find the ${SHAPE_WORDS[p.shape].en}`
+    case 'findMoney': {
+      const n = p.amount
+      const big: Record<number, Record<Lang, string>> = {
+        50: { zh: '五十', ms: 'lima puluh', en: 'fifty' },
+      }
+      const word = big[n]?.[lang] ?? (lang === 'zh' ? countWord(n, 'zh') : numberWord(n, lang))
+      if (lang === 'zh') return `哪一个是${word}令吉？`
+      if (lang === 'ms') return `Yang mana ${word} ringgit?`
+      return `Which one is ${word} ringgit?`
+    }
+    case 'findClock': {
+      const half = p.minute === 30
+      if (lang === 'zh') return `哪一个钟是${countWord(p.hour, 'zh')}点${half ? '半' : ''}？`
+      if (lang === 'ms') return `Jam yang mana pukul ${numberWord(p.hour, 'ms')}${half ? ' setengah' : ''}?`
+      return half
+        ? `Which clock shows half past ${numberWord(p.hour, 'en')}?`
+        : `Which clock shows ${numberWord(p.hour, 'en')} o'clock?`
+    }
     case 'sortByColor':
       return {
         zh: '把它们放进一样颜色的篮子',

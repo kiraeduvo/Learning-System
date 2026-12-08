@@ -16,6 +16,7 @@ import { orderQuestion } from './games/order'
 import { patternQuestion } from './games/pattern'
 import { positionQuestion } from './games/position'
 import { shapesQuestion } from './games/shapes'
+import { clockQuestion, moneyQuestion } from './games/moneyClock'
 import { sortColorQuestion, sortShapeQuestion } from './games/sort'
 import { traceQuestion } from './games/trace'
 
@@ -46,6 +47,10 @@ function generateOnce(skill: SkillId, d: Difficulty, rng: Rng, speak: boolean): 
       return sortShapeQuestion(d, rng)
     case 'pattern':
       return patternQuestion(d, rng)
+    case 'money':
+      return moneyQuestion(d, rng)
+    case 'clock':
+      return clockQuestion(d, rng)
     case 'trace':
       return traceQuestion(d, rng)
     case 'orderSize':

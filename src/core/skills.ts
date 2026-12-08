@@ -51,6 +51,8 @@ export interface SkillDef {
     | 'engPronouns'
     | 'engLetters'
     | 'engPhonics'
+    | 'money'
+    | 'clock'
   /** 每次练习最多出几题（比较花时间的题型） */
   maxPerSession?: number
   /** 科目（没写是数学） */
@@ -150,6 +152,8 @@ export const SKILLS: SkillDef[] = [
     nameZh: '减法（20 以内）',
     icon: 'subtraction20',
   },
+  { id: 'money', strand: 'konsepNombor', age: 5, prerequisites: ['numeral5'], nameZh: '认识钱（令吉）', icon: 'money' },
+  { id: 'clock', strand: 'konsepNombor', age: 5, prerequisites: ['numeral10'], nameZh: '看时钟', icon: 'clock' },
   { id: 'count10', strand: 'konsepNombor', age: 5, prerequisites: ['count5'], nameZh: '数数 1–10', icon: 'count' },
   {
     id: 'numeral10',

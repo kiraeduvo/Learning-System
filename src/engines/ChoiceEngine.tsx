@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ui } from '../core/i18n'
 import type { ChoiceOption, ChoiceQuestion, Item } from '../core/types'
 import { ItemArt } from '../ui/art'
+import { ClockArt, MoneyArt } from '../ui/moneyClockArt'
 import { scoreFor, useViewport } from '../ui/hooks'
 import { sfx } from '../services/sfx'
 import type { EngineProps } from './types'
@@ -62,6 +63,8 @@ export function ChoiceEngine({ q, lang, say, onSolved }: EngineProps<ChoiceQuest
         </span>
       )
     if (o.type === 'group') return <GroupArt item={o.item} count={o.count} width={groupW * 0.9} height={groupH * 0.84} />
+    if (o.type === 'money') return <MoneyArt notes={o.notes} size={card * 0.94} />
+    if (o.type === 'clock') return <ClockArt hour={o.hour} minute={o.minute} size={card * 0.9} />
     return <ItemArt item={o.item} size={card * 0.74} />
   }
 
