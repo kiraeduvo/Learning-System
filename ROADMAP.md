@@ -32,10 +32,15 @@
   - [ ] 中文的课句子也用 Kokoro 预先录（比手机的声音自然）
 - 不做：真人样的老师、前置镜头小窗、多个老师人格（先把 Bobo 做好）、登入、付费、排行榜
 
-### 等你：素材
-- [ ] Bobo 10 张图（docs/mascot-art.md，画风 A）→ 我换掉小熊
-- [ ] Bobo 主页 1 张图 + 6 段视频；Tapi 2 张图 + 5 段视频（docs/video-prompts.md）
-- [x] 11 首音乐（第二十一批：背景音乐、儿歌、过关音乐）
+### 等你：素材（清单）
+- [ ] Bobo 影片 2 段：bobo-think（想一想）、bobo-cheer（欢呼）——开头画面跟其他 4 段一样
+- [ ] Tapi 图 2 张：tapi.png（白底角色图）、tapi-stall.png（水果摊开头画面）
+- [ ] Tapi 影片 5 段：tapi-hello、tapi-apple、tapi-banana、tapi-watermelon、tapi-bye
+- [ ] Bobo 白底动作图 10 张（docs/mascot-art.md，跟影片同一个画风）：课里当老师、聊天、奖励画面用
+- [ ] 手机试玩：装 APK、给孩子玩 2–3 天，告诉我卡在哪里
+- [ ] API key：家长区设定，聊天才能用
+- [x] Bobo 影片 4 段（idle、wave、talk、listen）
+- [x] 11 首音乐
 
 ### 需要你做的（我在云端做不到）
 - [x] 在 GitHub 设定固定签名（第 27 版起；装第 29 版要最后一次备份 → 卸载 → 安装 → 还原）
