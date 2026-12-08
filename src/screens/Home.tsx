@@ -20,6 +20,7 @@ import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
 import { Avatar, CoinIcon, GiftBox, StarIcon } from '../ui/art'
 import { Buddy } from '../ui/Buddy'
+import { BoboVideo, type BoboState } from '../ui/BoboVideo'
 import { useViewport } from '../ui/hooks'
 import { SkillIcon } from '../ui/SkillIcon'
 import { ParentGate } from './ParentGate'
@@ -118,6 +119,9 @@ export function Home({
   }
   const [talking, setTalking] = useState(false)
   const [cheer, setCheer] = useState(false)
+  const [pulse, setPulse] = useState(0)
+  const [waving, setWaving] = useState(!greeted)
+  const boboState: BoboState = talking ? 'talk' : cheer ? 'cheer' : waving ? 'wave' : 'idle'
   const action = child ? nextAction(child) : null
   const bubble = !child || !action
     ? ''
@@ -134,7 +138,10 @@ export function Home({
   useEffect(() => {
     if (greeted || !name || !bubble) return
     greeted = true
-    const t = window.setTimeout(() => say(bubble), 500)
+    const t = window.setTimeout(() => {
+      setWaving(false)
+      say(bubble)
+    }, 2200)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, bubble])
@@ -188,7 +195,6 @@ export function Home({
     </button>
   )
   const Emoji = ({ e }: { e: string }) => <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>{e}</span>
-  const buddySize = Math.round(landscape ? Math.min(h * 0.5, w * 0.3, 260) : Math.min(w * 0.6, h * 0.3, 280))
 
   const chatTile = (
     <Tile cls="chat-tile" onClick={tap(onChat)} data="data-chat-tile">
@@ -241,28 +247,21 @@ export function Home({
 
       {tab === 'buddy' && (
         <main className="buddy-home" data-buddy-home>
-          <div className="scene" aria-hidden="true">
-            <span className="scene-sun" />
-            <span className="scene-cloud c1" />
-            <span className="scene-cloud c2" />
-            <span className="scene-hill h1" />
-            <span className="scene-hill h2" />
-            <span className="scene-grass" />
-          </div>
           <div className="buddy-stage">
             <button
               type="button"
-              className={`buddy-hero ${talking ? 'talking' : ''} ${cheer ? 'cheer' : 'idle'}`}
+              className="bobo-hero"
               onClick={() => {
                 sfx.unlock()
+                setPulse((n) => n + 1)
                 setCheer(true)
-                window.setTimeout(() => setCheer(false), 1600)
+                window.setTimeout(() => setCheer(false), 2500)
                 say(bubble)
               }}
-              aria-label="mascot"
+              aria-label="Bobo"
               data-mascot
             >
-              <Buddy character={child.avatar} outfit={child.outfit} size={buddySize} mood={cheer ? 'cheer' : 'happy'} />
+              <BoboVideo state={boboState} pulse={pulse} />
             </button>
           </div>
           <div className="buddy-side">
@@ -287,7 +286,7 @@ export function Home({
             </button>
             <button type="button" className="mic-big" onClick={tap(onChat)} data-chat-big>
               <span className="mic-big-icon">🎤</span>
-              <span>{ui('chatTile', lang, { buddy: buddyName })}</span>
+              <span>{ui('chatTile', lang, { buddy: 'Bobo' })}</span>
               {hasKey === false && <span className="chat-tile-lock">🔒</span>}
             </button>
             {reward && (
@@ -418,7 +417,7 @@ export function Home({
       <nav className="tabbar" role="tablist">
         {(
           [
-            ['buddy', '🏠', buddyName],
+            ['buddy', '🦖', 'Bobo'],
             ['learn', '📚', ui('tabLearn', lang)],
             ['explore', '🔭', ui('tabExplore', lang)],
             ['play', '🎮', ui('tabPlay', lang)],
@@ -433,7 +432,7 @@ export function Home({
             onClick={() => setTab(id)}
             data-tab-btn={id}
           >
-            <span className="tab-icon">{id === 'buddy' ? <Avatar id={child.avatar} size={30} /> : icon}</span>
+            <span className="tab-icon">{icon}</span>
             <span className="tab-label">{label}</span>
           </button>
         ))}
