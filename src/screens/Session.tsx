@@ -1,5 +1,6 @@
 // 一次练习：按计划一题一题出，答对有星星，做完有贴纸
 
+import type { Stamp } from '../core/checkin'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { dateKey } from '../core/dates'
 import { generateQuestion, repeatKey } from '../core/generators'
@@ -49,6 +50,8 @@ export interface SessionSummary {
   minigame?: 'memory' | 'balloon' | 'race'
   /** 闯关：这一关、这次几颗星（0 = 没做完）、下一关 */
   level?: { def: LevelDef; stars: number; firstClear: boolean; next: LevelDef | null }
+  /** 今天第一次玩完：盖的章（App 加上去的） */
+  stamp?: Stamp
 }
 
 export function Session({

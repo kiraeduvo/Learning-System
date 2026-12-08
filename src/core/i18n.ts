@@ -275,6 +275,12 @@ type UiKey =
   | 'raceGame'
   | 'raceWin'
   | 'raceLose'
+  | 'checkin'
+  | 'stampedToday'
+  | 'streakDays'
+  | 'streakBonus'
+  | 'toBonus'
+  | 'noStampYet'
   | 'stickers'
   | 'games'
   | 'doneForToday'
@@ -327,6 +333,16 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   memoryGame: { zh: '翻牌配对', ms: 'Padankan kad', en: 'Memory match' },
   balloonGame: { zh: '戳气球', ms: 'Pecahkan belon', en: 'Pop the balloon' },
   raceGame: { zh: '跟怪兽赛跑', ms: 'Lumba dengan raksasa', en: 'Race the monster' },
+  checkin: { zh: '打卡', ms: 'Kalendar', en: 'Calendar' },
+  stampedToday: { zh: '今天盖章了！', ms: 'Cop hari ini sudah dapat!', en: 'You got today’s stamp!' },
+  streakDays: { zh: '连续 {n} 天', ms: '{n} hari berturut-turut', en: '{n} days in a row' },
+  streakBonus: {
+    zh: '连续 {n} 天了，送你 {c} 个金币！',
+    ms: '{n} hari berturut-turut! Ini {c} syiling untuk kamu!',
+    en: '{n} days in a row! Here are {c} coins!',
+  },
+  toBonus: { zh: '再 {n} 天送 {c} 个金币', ms: '{n} hari lagi dapat {c} syiling', en: '{n} more days for {c} coins' },
+  noStampYet: { zh: '今天玩一个游戏就可以盖章哦！', ms: 'Main satu permainan untuk dapat cop hari ini!', en: 'Play one game to get today’s stamp!' },
   raceWin: { zh: '你赢了！好棒！', ms: 'Kamu menang! Hebat!', en: 'You win! Great job!' },
   raceLose: { zh: '怪兽先到了！差一点点，再来一次！', ms: 'Raksasa sampai dulu! Sikit lagi, cuba lagi!', en: 'The monster won this time. So close! Try again!' },
   play: { zh: '开始', ms: 'Main', en: 'Play' },

@@ -1,7 +1,9 @@
 import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
+import { stampToday } from './core/checkin'
 import type { LevelDef } from './core/levels'
+import { Checkin } from './screens/Checkin'
 import type { SkillId } from './core/types'
 import { Chat } from './screens/Chat'
 import { STORY_BY_ID, type Story } from './core/stories'
@@ -35,13 +37,14 @@ type Screen =
   | { name: 'chat'; run: number }
   /** chat：聊天的奖励（"再玩一次"是再聊一次） */
   | { name: 'reward'; summary: SessionSummary; chat?: { canAgain: boolean } }
+  | { name: 'checkin' }
   | { name: 'stickers' }
   | { name: 'wardrobe' }
   | { name: 'parent' }
   | { name: 'pick' }
 
 export default function App() {
-  const { data, child } = useStore()
+  const { data, child, updateChild } = useStore()
   const [screen, setScreen] = useState<Screen>(() => (data.children.length > 1 ? { name: 'pick' } : { name: 'home' }))
   const runs = useRef(0)
   const screenRef = useRef(screen)
@@ -91,6 +94,13 @@ export default function App() {
   const startStory = (story: Story) => setScreen({ name: 'story', story, run: ++runs.current })
   const startChat = () => setScreen({ name: 'chat', run: ++runs.current })
   const home = () => setScreen({ name: 'home' })
+  /** 玩完：今天第一次的话盖章（连续满 7 天送金币），再到奖励画面 */
+  const toReward = (summary: SessionSummary, chat?: { canAgain: boolean }) => {
+    const now = Date.now()
+    const stamp = child ? stampToday(child, now).stamp : null
+    if (stamp) updateChild((c) => stampToday(c, now).child)
+    setScreen({ name: 'reward', summary: stamp ? { ...summary, stamp } : summary, chat })
+  }
 
   switch (screen.name) {
     case 'pick':
@@ -102,7 +112,7 @@ export default function App() {
           focusSkill={screen.focusSkill}
           level={screen.level}
           onExit={screen.level ? map : home}
-          onDone={(summary) => setScreen({ name: 'reward', summary })}
+          onDone={(summary) => toReward(summary)}
         />
       )
     case 'chat':
@@ -110,7 +120,7 @@ export default function App() {
         <Chat
           key={screen.run}
           onExit={home}
-          onDone={(summary, canAgain) => setScreen({ name: 'reward', summary, chat: { canAgain } })}
+          onDone={(summary, canAgain) => toReward(summary, { canAgain })}
         />
       )
     case 'reward': {
@@ -143,7 +153,7 @@ export default function App() {
         <Game
           key={screen.run}
           onExit={() => setScreen({ name: 'minigames' })}
-          onDone={(summary) => setScreen({ name: 'reward', summary })}
+          onDone={(summary) => toReward(summary)}
         />
       )
     }
@@ -155,7 +165,7 @@ export default function App() {
           key={screen.run}
           story={screen.story}
           onExit={() => setScreen({ name: 'stories' })}
-          onDone={(summary) => setScreen({ name: 'reward', summary })}
+          onDone={(summary) => toReward(summary)}
         />
       )
     case 'boxes':
@@ -164,6 +174,8 @@ export default function App() {
       return <MapScreen onBack={home} onPlayLevel={startLevel} />
     case 'wardrobe':
       return <Wardrobe onBack={home} />
+    case 'checkin':
+      return <Checkin onBack={home} />
     case 'stickers':
       return <Stickers onBack={home} />
     case 'parent':
@@ -178,6 +190,7 @@ export default function App() {
           onStories={() => setScreen({ name: 'stories' })}
           onMiniGames={() => setScreen({ name: 'minigames' })}
           onStickers={() => setScreen({ name: 'stickers' })}
+          onCheckin={() => setScreen({ name: 'checkin' })}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}
           onPickChild={() => setScreen({ name: 'pick' })}

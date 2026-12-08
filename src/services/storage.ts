@@ -1,5 +1,6 @@
 // 存档：全部存在手机里（不需要上网）。也可以导出/还原备份。
 
+import { checkinsFromSessions } from '../core/checkin'
 import { COLLECTIBLE_BY_ID, START_COINS } from '../core/collection'
 import { Preferences } from '@capacitor/preferences'
 import type { AppData, AvatarId, ChatModel, ChildProfile, ChildSettings, Lang, Outfit } from '../core/types'
@@ -59,6 +60,7 @@ export function newChild(name: string, birthYear: number, avatar: AvatarId, lang
     levels: {},
     coins: START_COINS,
     collection: [],
+    checkins: [],
   }
 }
 
@@ -114,6 +116,9 @@ function normalizeChild(raw: unknown): ChildProfile | null {
     collection: Array.isArray(c.collection)
       ? [...new Set(c.collection.filter((id): id is string => typeof id === 'string' && id in COLLECTIBLE_BY_ID))]
       : [],
+    checkins: Array.isArray(c.checkins)
+      ? checkinsFromSessions(c.checkins.map((date) => ({ date })))
+      : checkinsFromSessions(Array.isArray(c.sessions) ? c.sessions : []),
   }
 }
 

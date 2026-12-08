@@ -286,6 +286,8 @@ export interface ChildProfile {
   coins: number
   /** 盲盒开到的小动物 */
   collection: string[]
+  /** 每日打卡：盖过章的日子（YYYY-MM-DD，排好） */
+  checkins: string[]
 }
 
 export interface AppData {

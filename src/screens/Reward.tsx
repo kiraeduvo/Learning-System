@@ -14,6 +14,7 @@ import type { SessionSummary } from './Session'
 import './wardrobe.css'
 import './map.css'
 import './boxes.css'
+import './checkin.css'
 
 export function Reward({
   summary,
@@ -44,6 +45,12 @@ export function Reward({
       ? [ui(lv.stars > 0 ? 'levelClear' : 'levelTryAgain', lang, { n: lv.def.number })]
       : [ui('sessionStars', lang, { n: summary.stars })]
     if (summary.coins) lines.push(ui('coinsEarned', lang, { n: summary.coins }))
+    if (summary.stamp)
+      lines.push(
+        summary.stamp.bonus
+          ? ui('streakBonus', lang, { n: summary.stamp.streak, c: summary.stamp.bonus })
+          : ui('stampedToday', lang),
+      )
     if (summary.sticker) lines.push(ui('newSticker', lang))
     else if (summary.allCollected) lines.push(ui('allStickers', lang))
     if (newOutfits.length > 0) lines.push(outfitText('newOutfit', lang))
@@ -88,6 +95,20 @@ export function Reward({
       {!!summary.coins && (
         <div className="reward-coins" data-reward-coins={summary.coins}>
           <CoinIcon size={40} />+{summary.coins}
+        </div>
+      )}
+      {summary.stamp && (
+        <div className="reward-stamp" data-reward-stamp={summary.stamp.streak}>
+          <span className="reward-stamp-emoji">{summary.stamp.emoji}</span>
+          <span className="reward-stamp-text">
+            <span>{ui('stampedToday', lang)}</span>
+            <span>🔥 {ui('streakDays', lang, { n: summary.stamp.streak })}</span>
+          </span>
+          {summary.stamp.bonus > 0 && (
+            <span className="reward-stamp-bonus" data-stamp-bonus={summary.stamp.bonus}>
+              <CoinIcon size={28} />+{summary.stamp.bonus}
+            </span>
+          )}
         </div>
       )}
       {(summary.sticker || newOutfits.length > 0) && (

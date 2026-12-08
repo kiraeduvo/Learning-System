@@ -1,6 +1,7 @@
 // 主页：一个大大的"开始"按钮 + 游戏 + 贴纸册
 
 import { useEffect, useState } from 'react'
+import { streakOn } from '../core/checkin'
 import { dateKey } from '../core/dates'
 import { ui } from '../core/i18n'
 import { unlockedSkills } from '../core/learning'
@@ -23,6 +24,7 @@ import './map.css'
 import './boxes.css'
 import './story.css'
 import './minigames.css'
+import './checkin.css'
 
 let greeted = false
 
@@ -45,6 +47,7 @@ export function Home({
   onStories,
   onMiniGames,
   onStickers,
+  onCheckin,
   onWardrobe,
   onParent,
   onPickChild,
@@ -56,6 +59,7 @@ export function Home({
   onStories: () => void
   onMiniGames: () => void
   onStickers: () => void
+  onCheckin: () => void
   onWardrobe: () => void
   onParent: () => void
   onPickChild: () => void
@@ -306,6 +310,24 @@ export function Home({
                 <CoinIcon size={16} />
                 {child.coins}
               </span>
+            </button>
+            <button
+              type="button"
+              className="game-tile checkin-tile"
+              style={{ width: tile, height: tile }}
+              onClick={() => {
+                sfx.unlock()
+                sfx.tap()
+                onCheckin()
+              }}
+              data-checkin-tile
+            >
+              <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>📅</span>
+              <span className="tile-label">
+                {ui('checkin', lang)}
+                {streakOn(child.checkins, dateKey(Date.now())) > 1 && ` 🔥${streakOn(child.checkins, dateKey(Date.now()))}`}
+              </span>
+              {child.checkins.includes(dateKey(Date.now())) && <span className="checkin-tile-done">✓</span>}
             </button>
             <button
               type="button"
