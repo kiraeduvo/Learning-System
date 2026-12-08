@@ -1,6 +1,6 @@
 // 三种语言的文字（孩子听到的语音也是用这些）
 
-import type { ColorName, Lang, ObjectKind, Position, Prompt, RefKind, ShapeKind } from './types'
+import type { ColorName, Lang, ObjectKind, Position, Prompt, RefKind, ShapeKind, SolidKind } from './types'
 
 // 名字 + 量词（中文）/ penjodoh bilangan（马来文）/ 复数（英文）
 const OBJECT_WORDS: Record<ObjectKind, { zh: [string, string]; ms: [string, string]; en: [string, string] }> = {
@@ -23,6 +23,14 @@ export const COLOR_WORDS: Record<ColorName, Record<Lang, string>> = {
   purple: { zh: '紫色', ms: 'ungu', en: 'purple' },
   orange: { zh: '橙色', ms: 'oren', en: 'orange' },
   pink: { zh: '粉红色', ms: 'merah jambu', en: 'pink' },
+}
+
+export const SOLID_WORDS: Record<SolidKind, Record<Lang, string>> = {
+  sphere: { zh: '球体', ms: 'sfera', en: 'sphere' },
+  cube: { zh: '正方体', ms: 'kubus', en: 'cube' },
+  cylinder: { zh: '圆柱体', ms: 'silinder', en: 'cylinder' },
+  cone: { zh: '圆锥体', ms: 'kon', en: 'cone' },
+  cuboid: { zh: '长方体', ms: 'kuboid', en: 'cuboid' },
 }
 
 export const SHAPE_WORDS: Record<ShapeKind, Record<Lang, string>> = {
@@ -130,6 +138,10 @@ export function promptText(p: Prompt, lang: Lang): string {
       if (lang === 'zh') return `找出${SHAPE_WORDS[p.shape].zh}`
       if (lang === 'ms') return `Cari ${SHAPE_WORDS[p.shape].ms}`
       return `Find the ${SHAPE_WORDS[p.shape].en}`
+    case 'findSolid':
+      if (lang === 'zh') return `哪一个是${SOLID_WORDS[p.solid].zh}？`
+      if (lang === 'ms') return `Yang mana ${SOLID_WORDS[p.solid].ms}?`
+      return `Which one is a ${SOLID_WORDS[p.solid].en}?`
     case 'findMoney': {
       const n = p.amount
       const big: Record<number, Record<Lang, string>> = {

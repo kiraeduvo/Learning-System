@@ -91,6 +91,15 @@ export const AREAS: AreaDef[] = [
     skills: ['shapes', 'position'],
   },
   {
+    id: 'solids',
+    subject: 'math',
+    nameZh: '立体城',
+    nameEn: '3D Town',
+    emoji: '🧊',
+    color: '#e0e7ff',
+    skills: ['solids'],
+  },
+  {
     id: 'sort',
     subject: 'math',
     nameZh: '分类和规律',

@@ -2,6 +2,7 @@ import type { SkillDef } from '../core/skills'
 import { OBJ, RefArt } from '../engines/positionArt'
 import { Basket, ItemArt } from './art'
 import { ClockArt, NoteArt } from './moneyClockArt'
+import { SolidArt } from './solidArt'
 
 /** 主页游戏格子上的小图 */
 export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
@@ -55,6 +56,14 @@ export function SkillIcon({ skill, size }: { skill: SkillDef; size: number }) {
           <span style={{ marginTop: -s * 0.18, marginLeft: s * 0.12 }}>
             <NoteArt value={5} width={s * 0.62} />
           </span>
+        </span>
+      )
+    case 'solids':
+      return (
+        <span className="skill-icon">
+          <SolidArt solid="cube" color="blue" size={s * 0.36} />
+          <SolidArt solid="sphere" color="red" size={s * 0.3} />
+          <SolidArt solid="cone" color="yellow" size={s * 0.34} />
         </span>
       )
     case 'clock':

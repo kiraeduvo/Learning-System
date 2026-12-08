@@ -13,6 +13,8 @@ function itemKey(o: ChoiceQuestion['options'][number]): string {
   if (o.type === 'group') return `g${o.item.kind}${o.count}`
   if (o.type === 'money') return `m${o.notes.join('+')}`
   if (o.type === 'clock') return `c${o.hour}:${o.minute}`
+  if (o.type === 'solid') return `s${o.solid}`
+  if (o.type === 'thing') return `t${o.emoji}`
   return `i${o.item.kind}${o.item.color ?? ''}${o.item.scale ?? ''}`
 }
 

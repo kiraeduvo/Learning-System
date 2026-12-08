@@ -39,6 +39,7 @@ export type SkillId =
   | 'engPhonics'
   | 'money'
   | 'clock'
+  | 'solids'
 
 export type Difficulty = 1 | 2 | 3
 
@@ -57,6 +58,9 @@ export type ObjectKind =
   | 'cat'
 
 export type ShapeKind = 'circle' | 'triangle' | 'square' | 'rectangle'
+
+/** 立体形状 */
+export type SolidKind = 'sphere' | 'cube' | 'cylinder' | 'cone' | 'cuboid'
 
 /** 位置（Kedudukan）：在参考的东西的哪里 */
 export type Position = 'on' | 'under' | 'in' | 'outside' | 'nextTo' | 'front' | 'behind'
@@ -89,6 +93,8 @@ export type Prompt =
   | { key: 'findShape'; shape: ShapeKind }
   /** 哪一个是 5 令吉？ */
   | { key: 'findMoney'; amount: number }
+  /** 找出圆柱体 */
+  | { key: 'findSolid'; solid: SolidKind }
   /** 哪一个钟是 3 点（半）？ */
   | { key: 'findClock'; hour: number; minute: 0 | 30 }
   | { key: 'sortByColor' }
@@ -146,6 +152,10 @@ export type ChoiceOption =
   | { type: 'money'; notes: number[] }
   /** 时钟 */
   | { type: 'clock'; hour: number; minute: 0 | 30 }
+  /** 立体形状（画出来的） */
+  | { type: 'solid'; solid: SolidKind; color: ColorName }
+  /** 生活里的东西（emoji） */
+  | { type: 'thing'; emoji: string }
 
 export interface ChoiceQuestion extends BaseQuestion {
   engine: 'choice'
