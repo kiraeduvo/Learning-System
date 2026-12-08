@@ -25,13 +25,14 @@ import './boxes.css'
 import './story.css'
 import './minigames.css'
 import './checkin.css'
+import './lesson.css'
 
 let greeted = false
 
 export function sessionsToday(child: ChildProfile, now = Date.now()): number {
   const today = dateKey(now)
-  // 故事、小游戏不算在每天的练习次数里
-  return child.sessions.filter((s) => s.date === today && (s.kind ?? 'practice') !== 'story' && s.kind !== 'game').length
+  // 故事、小游戏、动画课不算在每天的练习次数里
+  return child.sessions.filter((s) => s.date === today && (s.kind ?? 'practice') !== 'story' && s.kind !== 'game' && s.kind !== 'lesson').length
 }
 
 export function limitReached(child: ChildProfile): boolean {
@@ -48,6 +49,7 @@ export function Home({
   onMiniGames,
   onStickers,
   onCheckin,
+  onLessons,
   onWardrobe,
   onParent,
   onPickChild,
@@ -60,6 +62,7 @@ export function Home({
   onMiniGames: () => void
   onStickers: () => void
   onCheckin: () => void
+  onLessons: () => void
   onWardrobe: () => void
   onParent: () => void
   onPickChild: () => void
@@ -247,6 +250,22 @@ export function Home({
               >
                 <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>📖</span>
                 <span className="tile-label">{ui('stories', lang)}</span>
+              </button>
+            )}
+            {subject === 'math' && (
+              <button
+                type="button"
+                className="game-tile lesson-tile"
+                style={{ width: tile, height: tile }}
+                onClick={() => {
+                  sfx.unlock()
+                  sfx.tap()
+                  onLessons()
+                }}
+                data-lesson-tile
+              >
+                <span style={{ fontSize: tile * 0.4, lineHeight: 1.1 }}>🎬</span>
+                <span className="tile-label">{ui('lessons', lang)}</span>
               </button>
             )}
             <button

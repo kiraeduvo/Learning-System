@@ -306,6 +306,7 @@ type UiKey =
   | 'raceWin'
   | 'raceLose'
   | 'checkin'
+  | 'lessons'
   | 'stampedToday'
   | 'streakDays'
   | 'streakBonus'
@@ -363,6 +364,7 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   memoryGame: { zh: '翻牌配对', ms: 'Padankan kad', en: 'Memory match' },
   balloonGame: { zh: '戳气球', ms: 'Pecahkan belon', en: 'Pop the balloon' },
   raceGame: { zh: '跟怪兽赛跑', ms: 'Lumba dengan raksasa', en: 'Race the monster' },
+  lessons: { zh: '动画课', ms: 'Kelas animasi', en: 'Lessons' },
   checkin: { zh: '打卡', ms: 'Kalendar', en: 'Calendar' },
   stampedToday: { zh: '今天盖章了！', ms: 'Cop hari ini sudah dapat!', en: 'You got today’s stamp!' },
   streakDays: { zh: '连续 {n} 天', ms: '{n} hari berturut-turut', en: '{n} days in a row' },

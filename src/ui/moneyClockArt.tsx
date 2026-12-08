@@ -62,8 +62,14 @@ export function MoneyArt({ notes, size }: { notes: number[]; size: number }) {
 
 /** 时钟：时针短粗（红）、分针长（蓝）；半点的时候时针在两个数字中间 */
 export function ClockArt({ hour, minute, size }: { hour: number; minute: number; size: number }) {
-  const hourAngle = ((hour % 12) + minute / 60) * 30
+  const hourAngle = ((hour % 12 || 12) + minute / 60) * 30
   const minAngle = minute * 6
+  // 用 CSS 转（换时间的时候针会慢慢转过去）
+  const turn = (deg: number) => ({
+    transform: `rotate(${deg}deg)`,
+    transformOrigin: '100px 100px',
+    transition: 'transform 1.4s ease-in-out',
+  })
   return (
     <svg width={size} height={size} viewBox="0 0 200 200" aria-label={`${hour}:${String(minute).padStart(2, '0')}`}>
       <circle cx="100" cy="100" r="94" fill="#fff" stroke="#ffb547" strokeWidth="10" />
@@ -107,7 +113,8 @@ export function ClockArt({ hour, minute, size }: { hour: number; minute: number;
         stroke="#4a62d8"
         strokeWidth="7"
         strokeLinecap="round"
-        transform={`rotate(${minAngle} 100 100)`}
+        style={turn(minAngle)}
+        data-hand="minute"
       />
       <line
         x1="100"
@@ -117,7 +124,8 @@ export function ClockArt({ hour, minute, size }: { hour: number; minute: number;
         stroke="#e2553f"
         strokeWidth="11"
         strokeLinecap="round"
-        transform={`rotate(${hourAngle} 100 100)`}
+        style={turn(hourAngle)}
+        data-hand="hour"
       />
       <circle cx="100" cy="100" r="8" fill="#4a3b2a" />
     </svg>

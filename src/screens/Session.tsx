@@ -50,6 +50,8 @@ export interface SessionSummary {
   minigame?: 'memory' | 'balloon' | 'race'
   /** 闯关：这一关、这次几颗星（0 = 没做完）、下一关 */
   level?: { def: LevelDef; stars: number; firstClear: boolean; next: LevelDef | null }
+  /** 上完的动画课（"再玩一次" = 再上一次） */
+  lesson?: string
   /** 今天第一次玩完：盖的章（App 加上去的） */
   stamp?: Stamp
 }

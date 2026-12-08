@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { stampToday } from './core/checkin'
 import type { LevelDef } from './core/levels'
 import { Checkin } from './screens/Checkin'
+import { LESSON_BY_ID, type Lesson } from './core/lessons'
+import { LessonList, LessonPlayer } from './screens/LessonPlayer'
 import type { SkillId } from './core/types'
 import { Chat } from './screens/Chat'
 import { STORY_BY_ID, type Story } from './core/stories'
@@ -38,6 +40,8 @@ type Screen =
   /** chat：聊天的奖励（"再玩一次"是再聊一次） */
   | { name: 'reward'; summary: SessionSummary; chat?: { canAgain: boolean } }
   | { name: 'checkin' }
+  | { name: 'lessons' }
+  | { name: 'lesson'; lesson: Lesson; run: number }
   | { name: 'stickers' }
   | { name: 'wardrobe' }
   | { name: 'parent' }
@@ -92,6 +96,7 @@ export default function App() {
   const map = () => setScreen({ name: 'map' })
   const startMiniGame = (id: MiniGameId) => setScreen({ name: 'minigame', id, run: ++runs.current })
   const startStory = (story: Story) => setScreen({ name: 'story', story, run: ++runs.current })
+  const startLesson = (lesson: Lesson) => setScreen({ name: 'lesson', lesson, run: ++runs.current })
   const startChat = () => setScreen({ name: 'chat', run: ++runs.current })
   const home = () => setScreen({ name: 'home' })
   /** 玩完：今天第一次的话盖章（连续满 7 天送金币），再到奖励画面 */
@@ -134,6 +139,8 @@ export default function App() {
               ? startChat()
               : screen.summary.minigame
               ? startMiniGame(screen.summary.minigame)
+              : screen.summary.lesson && LESSON_BY_ID[screen.summary.lesson]
+              ? startLesson(LESSON_BY_ID[screen.summary.lesson])
               : screen.summary.story && STORY_BY_ID[screen.summary.story]
               ? startStory(STORY_BY_ID[screen.summary.story])
               : lv
@@ -174,6 +181,17 @@ export default function App() {
       return <MapScreen onBack={home} onPlayLevel={startLevel} />
     case 'wardrobe':
       return <Wardrobe onBack={home} />
+    case 'lessons':
+      return <LessonList onBack={home} onPick={startLesson} />
+    case 'lesson':
+      return (
+        <LessonPlayer
+          key={screen.run}
+          lesson={screen.lesson}
+          onExit={() => setScreen({ name: 'lessons' })}
+          onDone={(summary) => toReward(summary)}
+        />
+      )
     case 'checkin':
       return <Checkin onBack={home} />
     case 'stickers':
@@ -191,6 +209,7 @@ export default function App() {
           onMiniGames={() => setScreen({ name: 'minigames' })}
           onStickers={() => setScreen({ name: 'stickers' })}
           onCheckin={() => setScreen({ name: 'checkin' })}
+          onLessons={() => setScreen({ name: 'lessons' })}
           onWardrobe={() => setScreen({ name: 'wardrobe' })}
           onParent={() => setScreen({ name: 'parent' })}
           onPickChild={() => setScreen({ name: 'pick' })}

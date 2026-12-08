@@ -12,7 +12,7 @@ const WEEKDAY_ZH = ['日', '一', '二', '三', '四', '五', '六']
 
 /** 故事、小游戏也记一笔（算分钟、天数） */
 export function activityLog(
-  kind: 'story' | 'game',
+  kind: 'story' | 'game' | 'lesson',
   startedAt: number,
   questions: number,
   firstTryCorrect: number,
