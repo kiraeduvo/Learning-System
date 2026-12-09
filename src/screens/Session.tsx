@@ -52,6 +52,8 @@ export interface SessionSummary {
   level?: { def: LevelDef; stars: number; firstClear: boolean; next: LevelDef | null }
   /** 上完的动画课（"再玩一次" = 再上一次） */
   lesson?: string
+  /** 上完的英文微课 */
+  enLesson?: string
   /** 今天第一次玩完：盖的章（App 加上去的） */
   stamp?: Stamp
 }

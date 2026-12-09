@@ -1,0 +1,391 @@
+/* 英文微课 */
+
+.enlesson {
+  position: relative;
+  overflow: hidden;
+}
+.el-progress {
+  position: relative;
+  flex: 1;
+  height: 16px;
+  margin: 0 22px;
+  border-radius: 999px;
+  background: #f1e3cc;
+}
+.el-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffc93c, #ff9a3c);
+  transition: width 0.6s ease;
+}
+.el-chest {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  font-size: 28px;
+  line-height: 1;
+}
+.el-chest.open {
+  animation: lv-pop 0.6s both;
+}
+.el-coin-pop {
+  display: inline-block;
+  animation: el-coin 0.6s ease-out;
+}
+.el-coins {
+  flex-shrink: 0;
+}
+
+.el-main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 10px;
+}
+
+/* 横屏：左边留位置给 Bobo 老师 */
+.enlesson.landscape .el-main {
+  padding-left: calc(var(--teacher) + 24px);
+  padding-right: 12px;
+}
+.enlesson.landscape .el-caption {
+  left: calc(var(--safe-left) + var(--teacher) + 34px);
+}
+
+/* 短片 */
+.el-video-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.el-video {
+  width: 100%;
+  max-height: calc(100vh - 230px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 22px;
+  background: #e8dcc6;
+  box-shadow:
+    0 0 0 5px #fff,
+    0 8px 0 5px rgba(0, 0, 0, 0.08);
+}
+.enlesson.landscape .el-video {
+  width: auto;
+  height: calc(100vh - 120px);
+  max-height: none;
+}
+.el-skip {
+  align-self: flex-end;
+}
+.enlesson.landscape .el-video-wrap {
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* 字幕 */
+.el-caption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  margin: 0 auto;
+  bottom: calc(var(--safe-bottom) + 18px);
+  max-width: 620px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  animation: lv-pop 0.3s both;
+  z-index: 3;
+}
+.enlesson:not(.landscape) .el-caption {
+  bottom: calc(var(--safe-bottom) + 130px);
+}
+.el-caption-who {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 15px;
+  background: #4a4a4a;
+}
+.el-caption.bobo .el-caption-who {
+  background: #3fb38a;
+}
+
+/* Bobo 老师：左下角的小圆圈 */
+.el-teacher {
+  position: absolute;
+  left: calc(var(--safe-left) + 12px);
+  bottom: calc(var(--safe-bottom) + 12px);
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 5px #fff,
+    0 6px 0 5px rgba(0, 0, 0, 0.12);
+  background: #9fd0ee;
+  z-index: 2;
+}
+.el-teacher .bobo-video {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.el-teacher .bobo-video video {
+  /* 影片里 Bobo 在中间，放大一点只看到 Bobo */
+  transform: scale(2.1) translateY(4%);
+}
+.el-teacher[data-teacher="listen"] {
+  box-shadow:
+    0 0 0 5px #ff6b6b,
+    0 0 0 12px rgba(255, 107, 107, 0.3);
+}
+
+/* 点图、跟着说 */
+.el-quiz {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.el-quiz .engine-wrap {
+  width: 100%;
+  min-width: 0;
+}
+.el-quiz .engine {
+  width: 100%;
+  min-width: 0;
+}
+
+/* 小对话 */
+.el-chat {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.enlesson.landscape .el-chat {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.el-chat-guest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.el-chat-guest img {
+  width: min(70vw, 360px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: 0 0 0 5px #fff;
+}
+.enlesson.landscape .el-chat-guest img {
+  width: min(40vw, 360px);
+}
+.el-chat-ask {
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: #fff;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+}
+.el-chat-options {
+  display: flex;
+  gap: 18px;
+}
+.el-chat-option {
+  width: 130px;
+  height: 140px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 6px 0 var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.el-chat-option.picked {
+  outline: 6px solid #5cc96b;
+  animation: lv-bounce 0.9s ease-in-out infinite;
+}
+.el-chat-option.faded {
+  opacity: 0.35;
+}
+.el-chat-emoji {
+  font-size: 70px;
+  line-height: 1;
+}
+.el-chat-word {
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+.el-chat-mic {
+  min-height: 48px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  background: #cfc3b1;
+  opacity: 0.8;
+}
+.el-chat-mic.on {
+  background: #ff5a5a;
+  opacity: 1;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.el-chat-mic.off {
+  visibility: hidden;
+}
+
+/* 课后小报告 */
+.el-report {
+  width: min(100%, 560px);
+  max-height: 100%;
+  min-height: 0;
+  flex-shrink: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 22px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
+  animation: lv-pop 0.5s both;
+}
+.el-report h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.el-report-words {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.el-report-word {
+  width: 110px;
+  padding: 10px 4px;
+  border-radius: 18px;
+  background: #fff6e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-size: 19px;
+}
+.el-report-emoji {
+  font-size: 46px;
+  line-height: 1.1;
+}
+.el-report-word small {
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.el-report-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.el-report-tip {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.el-done {
+  font-size: 28px;
+  padding: 10px 34px 10px 26px;
+}
+.enlesson:not(.landscape)[data-kind="report"] .el-teacher,
+.enlesson:not(.landscape)[data-kind="chat"] .el-teacher {
+  display: none;
+}
+
+/* 动画课列表上的英文课卡片 */
+.lesson-card.en {
+  background: #d8f0ff;
+  padding: 10px 10px 16px;
+}
+.lesson-card-poster {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.lesson-card-tag {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: #3fb38a;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+@keyframes el-coin {
+  40% {
+    transform: scale(1.6) translateY(-4px);
+    color: #ff9a3c;
+  }
+}
+
+.enlesson.landscape .el-video {
+  max-width: 100%;
+}
+@media (max-height: 640px) {
+  .el-report {
+    gap: 6px;
+    padding: 12px 12px 14px;
+  }
+  .el-report-word {
+    width: 96px;
+    padding: 6px 4px;
+  }
+  .el-report-emoji {
+    font-size: 36px;
+  }
+  .el-done {
+    font-size: 24px;
+  }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  .enlesson[data-kind="tap"] .el-teacher {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .el-progress {
+    margin: 0 12px;
+  }
+}

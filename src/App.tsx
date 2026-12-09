@@ -7,6 +7,8 @@ import { Checkin } from './screens/Checkin'
 import { LESSON_BY_ID, type Lesson } from './core/lessons'
 import { LessonList, LessonPlayer } from './screens/LessonPlayer'
 import { Songs } from './screens/Songs'
+import { EN_LESSON_BY_ID, type EnLesson } from './core/enLessons'
+import { EnLessonPlayer } from './screens/EnLessonPlayer'
 import type { SkillId } from './core/types'
 import { Chat } from './screens/Chat'
 import { STORY_BY_ID, type Story } from './core/stories'
@@ -43,6 +45,7 @@ type Screen =
   | { name: 'checkin' }
   | { name: 'lessons' }
   | { name: 'songs' }
+  | { name: 'enlesson'; lesson: EnLesson; run: number }
   | { name: 'lesson'; lesson: Lesson; run: number }
   | { name: 'stickers' }
   | { name: 'wardrobe' }
@@ -72,7 +75,7 @@ export default function App() {
     else if (screen.name === 'parent' || screen.name === 'chat' || screen.name === 'songs') music.setMode('off')
     else if (screen.name === 'map') music.setMode('map')
     else if (screen.name === 'stories' || screen.name === 'story') music.setMode('story')
-    else if (screen.name === 'minigame' || screen.name === 'lesson') music.setMode('game')
+    else if (screen.name === 'minigame' || screen.name === 'lesson' || screen.name === 'enlesson') music.setMode('game')
     else music.setMode('menu')
   }, [screen.name, settings])
 
@@ -102,6 +105,7 @@ export default function App() {
   const startMiniGame = (id: MiniGameId) => setScreen({ name: 'minigame', id, run: ++runs.current })
   const startStory = (story: Story) => setScreen({ name: 'story', story, run: ++runs.current })
   const startLesson = (lesson: Lesson) => setScreen({ name: 'lesson', lesson, run: ++runs.current })
+  const startEnLesson = (lesson: EnLesson) => setScreen({ name: 'enlesson', lesson, run: ++runs.current })
   const startChat = () => setScreen({ name: 'chat', run: ++runs.current })
   const home = () => setScreen({ name: 'home' })
   /** 玩完：今天第一次的话盖章（连续满 7 天送金币），再到奖励画面 */
@@ -144,6 +148,8 @@ export default function App() {
               ? startChat()
               : screen.summary.minigame
               ? startMiniGame(screen.summary.minigame)
+              : screen.summary.enLesson && EN_LESSON_BY_ID[screen.summary.enLesson]
+              ? startEnLesson(EN_LESSON_BY_ID[screen.summary.enLesson])
               : screen.summary.lesson && LESSON_BY_ID[screen.summary.lesson]
               ? startLesson(LESSON_BY_ID[screen.summary.lesson])
               : screen.summary.story && STORY_BY_ID[screen.summary.story]
@@ -189,7 +195,16 @@ export default function App() {
     case 'songs':
       return <Songs onBack={home} />
     case 'lessons':
-      return <LessonList onBack={home} onPick={startLesson} />
+      return <LessonList onBack={home} onPick={startLesson} onPickEn={startEnLesson} />
+    case 'enlesson':
+      return (
+        <EnLessonPlayer
+          key={screen.run}
+          lesson={screen.lesson}
+          onExit={() => setScreen({ name: 'lessons' })}
+          onDone={(summary) => toReward(summary)}
+        />
+      )
     case 'lesson':
       return (
         <LessonPlayer

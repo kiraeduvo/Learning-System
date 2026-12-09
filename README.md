@@ -29,6 +29,8 @@ Pranombor（数前概念）、Konsep Nombor（数的概念）、Bentuk dan Ruang
 
 ## 🎬 动画课
 
+第一课是英文的「🍉 Tapi 的水果摊」：看马来貘 Tapi 的短片学 apple、banana、watermelon，Bobo 在左下角教，接着点图、跟着说、跟 Tapi 小对话（想要 apple 还是 banana？），一开口就加金币，最后有给家长看的小报告。
+
 数学页的「🎬 动画课」：立体形状、看时钟、认识钱。小老师一句一句讲，白板上的东西跟着跳出来、滚、转（时钟的针会慢慢转），讲完做 4 题，上完课多 5 个金币。
 
 ## 📅 每日打卡

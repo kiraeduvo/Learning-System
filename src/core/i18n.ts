@@ -308,6 +308,11 @@ type UiKey =
   | 'checkin'
   | 'lessons'
   | 'songs'
+  | 'sayIt'
+  | 'lessonLearned'
+  | 'lessonSpoken'
+  | 'lessonTip'
+  | 'lessonDone'
   | 'tabLearn'
   | 'tabExplore'
   | 'tabPlay'
@@ -375,6 +380,11 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   raceGame: { zh: '跟怪兽赛跑', ms: 'Lumba dengan raksasa', en: 'Race the monster' },
   lessons: { zh: '动画课', ms: 'Kelas animasi', en: 'Lessons' },
   songs: { zh: '儿歌', ms: 'Lagu', en: 'Songs' },
+  sayIt: { zh: '说吧！', ms: 'Cakap!', en: 'Say it!' },
+  lessonLearned: { zh: '好棒！今天学会了 {n} 个英文字！', ms: 'Hebat! Hari ini belajar {n} perkataan Inggeris!', en: 'Great job! You learned {n} new words!' },
+  lessonSpoken: { zh: '开口说了 {n} 次英文', ms: 'Bercakap bahasa Inggeris {n} kali', en: 'Spoke English {n} times' },
+  lessonTip: { zh: '下次：拿真的水果问孩子 {words}', ms: 'Lain kali: tunjuk buah sebenar dan tanya {words}', en: 'Next time: show real fruit and ask: {words}' },
+  lessonDone: { zh: '完成', ms: 'Siap', en: 'Done' },
   tabLearn: { zh: '课程', ms: 'Kelas', en: 'Learn' },
   tabExplore: { zh: '探索', ms: 'Teroka', en: 'Explore' },
   tabPlay: { zh: '游戏', ms: 'Main', en: 'Play' },

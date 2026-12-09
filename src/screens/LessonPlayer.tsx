@@ -6,6 +6,7 @@ import { coinsFor } from '../core/collection'
 import { generateQuestion } from '../core/generators'
 import { praise, promptText, ui } from '../core/i18n'
 import { LESSON_BONUS, LESSONS, type Lesson, type Visual } from '../core/lessons'
+import { EN_LESSONS, type EnLesson } from '../core/enLessons'
 import { activityLog } from '../core/report'
 import type { ChoiceQuestion } from '../core/types'
 import { ChoiceEngine } from '../engines/ChoiceEngine'
@@ -42,7 +43,15 @@ function VisualView({ v, board }: { v: Visual; board: number }) {
   )
 }
 
-export function LessonList({ onBack, onPick }: { onBack: () => void; onPick: (l: Lesson) => void }) {
+export function LessonList({
+  onBack,
+  onPick,
+  onPickEn,
+}: {
+  onBack: () => void
+  onPick: (l: Lesson) => void
+  onPickEn: (l: EnLesson) => void
+}) {
   const { child } = useStore()
   if (!child) return null
   const lang = child.settings.lang
@@ -55,6 +64,25 @@ export function LessonList({ onBack, onPick }: { onBack: () => void; onPick: (l:
         <h1 className="screen-title">🎬 {ui('lessons', lang)}</h1>
       </header>
       <div className="lesson-cards">
+        {EN_LESSONS.map((l) => (
+          <button
+            type="button"
+            key={l.id}
+            className="lesson-card en"
+            onClick={() => {
+              sfx.unlock()
+              sfx.tap()
+              onPickEn(l)
+            }}
+            data-lesson={l.id}
+          >
+            <img className="lesson-card-poster" src={`${import.meta.env.BASE_URL}lesson/${l.guest.poster}.webp`} alt="" />
+            <span className="lesson-card-title">
+              {l.emoji} {l.title[lang]}
+            </span>
+            <span className="lesson-card-tag">English</span>
+          </button>
+        ))}
         {LESSONS.map((l, i) => (
           <button
             type="button"

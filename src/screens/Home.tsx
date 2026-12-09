@@ -337,12 +337,10 @@ export function Home({
           </div>
           {done && <p className="done-note">{ui('doneForToday', lang)}</p>}
           <div className="games-grid" style={{ gridTemplateColumns: `repeat(auto-fill, ${tile}px)` }}>
-            {subject === 'math' && (
-              <Tile cls="lesson-tile" onClick={tap(onLessons)} data="data-lesson-tile">
-                <Emoji e="🎬" />
-                <span className="tile-label">{ui('lessons', lang)}</span>
-              </Tile>
-            )}
+            <Tile cls="lesson-tile" onClick={tap(onLessons)} data="data-lesson-tile">
+              <Emoji e="🎬" />
+              <span className="tile-label">{ui('lessons', lang)}</span>
+            </Tile>
             {games.map((s) => (
               <button
                 key={s.id}
