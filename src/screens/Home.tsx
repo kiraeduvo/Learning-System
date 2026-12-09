@@ -10,7 +10,6 @@ import { dateKey } from '../core/dates'
 import { ui } from '../core/i18n'
 import { unlockedSkills } from '../core/learning'
 import { currentLevel, levelsFor, type LevelDef } from '../core/levels'
-import { CHARACTER_NAMES } from '../core/outfits'
 import { skillSubject } from '../core/skills'
 import type { ChildProfile, SkillId, Subject } from '../core/types'
 import { getApiKey } from '../services/chatStore'
@@ -19,6 +18,7 @@ import { speak } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
 import { Avatar, CoinIcon, GiftBox, StarIcon } from '../ui/art'
+import { BoboPose } from '../ui/BoboPose'
 import { Buddy } from '../ui/Buddy'
 import { BoboVideo, type BoboState } from '../ui/BoboVideo'
 import { useViewport } from '../ui/hooks'
@@ -171,7 +171,6 @@ export function Home({
 
   const landscape = w > h
   const tile = Math.round(landscape ? Math.min((w - 80) / 5.4, (h - 190) / 2.3, 140) : Math.min((w - 40) / 3.3, h / 6, 140))
-  const buddyName = CHARACTER_NAMES[child.avatar][lang]
   const today = dateKey(Date.now())
   const streak = streakOn(child.checkins, today)
 
@@ -198,12 +197,12 @@ export function Home({
 
   const chatTile = (
     <Tile cls="chat-tile" onClick={tap(onChat)} data="data-chat-tile">
-      <Buddy character={child.avatar} outfit={child.outfit} size={tile * 0.58} mood="happy" />
+      <BoboPose size={tile * 0.62} />
       <span className="chat-tile-bubble" style={{ fontSize: tile * 0.24 }}>
         💬
       </span>
       {hasKey === false && <span className="chat-tile-lock">🔒</span>}
-      <span className="tile-label">{ui('chatTile', lang, { buddy: buddyName })}</span>
+      <span className="tile-label">{ui('chatTile', lang, { buddy: 'Bobo' })}</span>
     </Tile>
   )
 

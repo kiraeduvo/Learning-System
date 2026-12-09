@@ -12,12 +12,12 @@ import {
   turnText,
 } from './chat'
 
-const base = { childName: 'Mia', age: 4, buddy: 'bear' as const, topic: 'animals' as const, helpLang: 'zh' as const, tapOnly: false }
+const base = { childName: 'Mia', age: 4, topic: 'animals' as const, helpLang: 'zh' as const, tapOnly: false }
 
 describe('systemPrompt', () => {
   it('has the 4-year-old rules, the topic words and the buddy', () => {
     const p = systemPrompt(base)
-    expect(p).toContain('You are Little Bear')
+    expect(p).toContain('You are Bobo')
     expect(p).toContain('Mia, a 4-year-old')
     expect(p).toContain('3–6 words')
     expect(p).toContain('exactly one question')

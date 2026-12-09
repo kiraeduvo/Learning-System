@@ -24,7 +24,7 @@ import { speak, stopSpeaking } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
 import { StarIcon, type Mood } from '../ui/art'
-import { Buddy } from '../ui/Buddy'
+import { BoboPose } from '../ui/BoboPose'
 
 /** 每个游戏做了几题、第一次就对几题 */
 function bySkillOf(results: { firstTry: boolean; skill: SkillId }[]): SessionLog['bySkill'] {
@@ -256,7 +256,7 @@ export function Session({
 
       <div className="prompt-row">
         <span className="mascot-small">
-          <Buddy character={child.avatar} outfit={child.outfit} size={74} mood={mood} />
+          <BoboPose size={100} pose={mood === 'cheer' ? 'cheer' : mood === 'think' ? 'think' : 'happy'} />
         </span>
         <button type="button" className="prompt-bubble" onClick={() => say(promptText(question.prompt, lang))}>
           <span className="speaker">🔊</span>

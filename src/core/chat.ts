@@ -9,9 +9,8 @@
 //   每几轮玩一个小游戏（数数、动物叫声、Touch your nose!、儿歌）；
 //   听不懂或说中文时，用一句中文帮忙（中文放在 help，用中文的声音读）。
 
-import { CHARACTER_NAMES } from './outfits'
 import { TOPIC_WORDS, type TopicSkill } from './englishWords'
-import type { AvatarId, Lang } from './types'
+import type { Lang } from './types'
 
 export type ChatTopic = 'animals' | 'food' | 'colours' | 'body' | 'toys' | 'outside'
 
@@ -113,17 +112,9 @@ export const REPLY_SCHEMA = {
 
 const LANG_NAME: Record<Lang, string> = { zh: 'Chinese (Mandarin)', ms: 'Malay', en: 'English' }
 
-export const BUDDY_EN_NAME: Record<AvatarId, string> = {
-  bear: 'Little Bear',
-  bunny: 'Little Bunny',
-  chick: 'Little Chick',
-  cat: 'Little Kitty',
-}
-
 export interface PromptOptions {
   childName: string
   age: number
-  buddy: AvatarId
   topic: ChatTopic
   /** 用哪一种语言帮忙；null = 不用（只说英文） */
   helpLang: Lang | null
@@ -152,8 +143,6 @@ function sentenceRule(age: number): string {
 export function systemPrompt(o: PromptOptions): string {
   const name = cleanName(o.childName)
   const spoken = spokenName(o.childName)
-  const buddy = BUDDY_EN_NAME[o.buddy]
-  const animal = CHARACTER_NAMES[o.buddy].en.toLowerCase()
   const age = Math.max(3, Math.min(12, Math.round(o.age)))
   const topic = CHAT_TOPIC_BY_ID[o.topic]
   const help = o.helpLang && o.helpLang !== 'en' ? LANG_NAME[o.helpLang] : null
@@ -166,7 +155,7 @@ export function systemPrompt(o: PromptOptions): string {
     : [`- When ${name} is stuck or presses the help button, ask again in simpler English, with two choices. Always leave \`help\` as an empty string.`]
 
   const lines = [
-    `You are ${buddy}, a cuddly cartoon ${animal} who lives in a learning app on a family's phone in Malaysia. You are chatting in English with ${name}, a ${age}-year-old who is just starting to learn English.${help ? ` ${name}'s home language is ${help}.` : ''}`,
+    `You are Bobo, a cuddly mint-green baby dinosaur with a yellow scarf, who lives in a learning app on a family's phone in Malaysia. You are chatting in English with ${name}, a ${age}-year-old who is just starting to learn English.${help ? ` ${name}'s home language is ${help}.` : ''}`,
     '',
     'How the chat works:',
     `- Your \`say\` text is read aloud by a slow text-to-speech voice. ${name} can't read yet, so the emoji you pick are shown big on the screen as the pictures for what you are talking about.`,

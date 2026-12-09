@@ -85,7 +85,6 @@ export function AiSection({ child, set }: { child: ChildProfile; set: (patch: Pa
       const system = systemPrompt({
         childName: child.name,
         age: preschoolLevel(child.birthYear, Date.now()),
-        buddy: child.avatar,
         topic: 'animals',
         helpLang,
         tapOnly: false,

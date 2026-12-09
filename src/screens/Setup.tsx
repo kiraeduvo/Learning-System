@@ -5,8 +5,9 @@ import { preschoolLevel } from '../core/dates'
 import { LANG_LABEL } from '../core/i18n'
 import type { AvatarId, ChildProfile, Lang } from '../core/types'
 import { newChild, parseBackup } from '../services/storage'
+import { BoboPose } from '../ui/BoboPose'
 import { useStore } from '../state/store'
-import { Avatar, Mascot } from '../ui/art'
+import { Avatar } from '../ui/art'
 
 const AVATARS: AvatarId[] = ['bear', 'bunny', 'chick', 'cat']
 
@@ -105,7 +106,7 @@ export function Setup() {
     <div className="screen setup">
       <div className="setup-card">
         <div className="setup-head">
-          <Mascot size={88} mood="cheer" />
+          <BoboPose size={96} pose="wave" />
           <div>
             <h1>欢迎来到学习乐园！</h1>
             <p>先设定孩子的资料（之后可以在家长区修改）。</p>

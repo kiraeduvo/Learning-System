@@ -222,40 +222,6 @@ export function Basket({
 
 export type Mood = 'happy' | 'cheer' | 'think'
 
-/** 吉祥物：小熊 */
-export function Mascot({ size, mood = 'happy' }: { size: number; mood?: Mood }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="26" cy="30" r="17" fill="#C98B5A" />
-      <circle cx="94" cy="30" r="17" fill="#C98B5A" />
-      <circle cx="26" cy="30" r="8" fill="#F2C9A0" />
-      <circle cx="94" cy="30" r="8" fill="#F2C9A0" />
-      <circle cx="60" cy="64" r="46" fill="#D99A66" />
-      <ellipse cx="60" cy="82" rx="23" ry="17" fill="#F6D7B5" />
-      {mood === 'think' ? (
-        <>
-          <path d="M38 58h12M70 58h12" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <circle cx="44" cy="58" r="6" fill={INK} />
-          <circle cx="76" cy="58" r="6" fill={INK} />
-          <circle cx="46" cy="56" r="2" fill="#fff" />
-          <circle cx="78" cy="56" r="2" fill="#fff" />
-        </>
-      )}
-      <ellipse cx="60" cy="74" rx="8" ry="6" fill="#3A2A20" />
-      {mood === 'cheer' ? (
-        <path d="M48 84c4 12 20 12 24 0Z" fill="#B5473A" />
-      ) : (
-        <path d="M50 84c4 5 16 5 20 0" stroke="#3A2A20" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      )}
-      <circle cx="34" cy="78" r="6" fill="#FF8FA3" opacity="0.5" />
-      <circle cx="86" cy="78" r="6" fill="#FF8FA3" opacity="0.5" />
-    </svg>
-  )
-}
-
 /** 孩子的头像 */
 export function Avatar({ id, size }: { id: AvatarId; size: number }) {
   // 跟换装里的主角同一套画法（不戴东西）

@@ -14,7 +14,7 @@ import { speak, stopSpeaking } from '../services/speech'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
 import { StarIcon } from '../ui/art'
-import { Buddy } from '../ui/Buddy'
+import { BoboPose } from '../ui/BoboPose'
 import { useViewport } from '../ui/hooks'
 import { ClockArt, NoteArt } from '../ui/moneyClockArt'
 import { SolidArt } from '../ui/solidArt'
@@ -247,11 +247,10 @@ export function LessonPlayer({
           </div>
           <div className="lesson-side">
             <div className={`lesson-teacher ${talking ? 'talking' : ''} ${s.pose ?? ''}`}>
-              <Buddy
-                character={child.avatar}
-                outfit={child.outfit}
-                size={teacher}
-                mood={s.pose === 'cheer' ? 'cheer' : s.pose === 'think' ? 'think' : 'happy'}
+              <BoboPose
+                size={teacher * 1.25}
+                pose={s.pose === 'cheer' ? 'cheer' : s.pose === 'think' ? 'think' : 'happy'}
+                talking={talking}
               />
             </div>
             <button

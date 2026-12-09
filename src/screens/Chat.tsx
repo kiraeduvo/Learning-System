@@ -30,7 +30,6 @@ import {
 } from '../core/chat'
 import { preschoolLevel } from '../core/dates'
 import { ui } from '../core/i18n'
-import { CHARACTER_NAMES } from '../core/outfits'
 import type { Lang } from '../core/types'
 import { addUsage, aiErrorText, chatTurn, costUsd, NO_USAGE, toAiError } from '../services/ai'
 import { addUsedTime, getApiKey, saveChat, usedToday, type ChatLine } from '../services/chatStore'
@@ -39,7 +38,7 @@ import { sfx } from '../services/sfx'
 import { speak, stopSpeaking } from '../services/speech'
 import { useStore } from '../state/store'
 import { StarIcon } from '../ui/art'
-import { Buddy } from '../ui/Buddy'
+import { BoboPose } from '../ui/BoboPose'
 import { useViewport } from '../ui/hooks'
 import type { SessionSummary } from './Session'
 import '../engines/speak.css'
@@ -153,7 +152,7 @@ export function Chat({
   const savedFinal = useRef(false)
   const persistQueue = useRef<Promise<void>>(Promise.resolve())
 
-  const buddyName = child ? CHARACTER_NAMES[child.avatar][cfg.lang] : ''
+  const buddyName = 'Bobo'
 
   const activeSeconds = () => (activeMs.current + (resumedAt.current ? Date.now() - resumedAt.current : 0)) / 1000
 
@@ -382,7 +381,6 @@ export function Chat({
     system.current = systemPrompt({
       childName: c.name,
       age: preschoolLevel(c.birthYear, Date.now()),
-      buddy: c.avatar,
       topic: t,
       helpLang: cfg.helpLang,
       tapOnly: micBrokenRef.current,
@@ -580,7 +578,7 @@ export function Chat({
       <div className="screen chat">
         <header className="chat-top">{exitBtn}</header>
         <div className="chat-blocked" data-chat-blocked={phase}>
-          <Buddy character={child.avatar} outfit={child.outfit} size={Math.min(h * 0.28, w * 0.5, 200)} mood="happy" />
+          <BoboPose size={Math.min(h * 0.3, w * 0.5, 210)} pose={phase === 'noKey' ? 'think' : 'wave'} />
           <p>{ui(phase === 'noKey' ? 'chatNeedsSetup' : 'chatDoneToday', cfg.lang)}</p>
         </div>
       </div>
@@ -594,7 +592,7 @@ export function Chat({
         <header className="chat-top">{exitBtn}</header>
         <main className="chat-pick-main">
           <div className="chat-hello">
-            <Buddy character={child.avatar} outfit={child.outfit} size={buddySize} mood="happy" />
+            <BoboPose size={buddySize} pose="wave" />
             <div className="chat-bubble">
               <p className="chat-say">What shall we talk about?</p>
               {cfg.helpLang && <p className="chat-help">{ui('chatWhatTopic', cfg.helpLang)}</p>}
@@ -645,11 +643,20 @@ export function Chat({
       <main className="chat-main">
         <section className="chat-stage">
           <span className={`chat-buddy ${status === 'speaking' ? 'talking' : ''}`}>
-            <Buddy
-              character={child.avatar}
-              outfit={child.outfit}
+            <BoboPose
               size={buddySize}
-              mood={thinking || status === 'error' ? 'think' : tapped || heard ? 'cheer' : 'happy'}
+              pose={
+                status === 'error'
+                  ? 'sad'
+                  : thinking
+                    ? 'think'
+                    : tapped || heard
+                      ? 'cheer'
+                      : status === 'listening'
+                        ? 'listen'
+                        : 'happy'
+              }
+              talking={status === 'speaking' && !tapped && !heard}
             />
           </span>
           <div className="chat-bubble" data-chat-bubble>

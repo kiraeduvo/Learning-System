@@ -8,6 +8,7 @@ import { music } from '../services/music'
 import { sfx } from '../services/sfx'
 import { useStore } from '../state/store'
 import { CoinIcon, ItemArt, StarIcon } from '../ui/art'
+import { BoboPose } from '../ui/BoboPose'
 import { Buddy } from '../ui/Buddy'
 import { ItemPicture } from '../ui/outfitArt'
 import { limitReached } from './Home'
@@ -68,7 +69,10 @@ export function Reward({
 
   return (
     <div className="screen reward" data-level-result={lv ? lv.stars : undefined}>
-      <Buddy character={child.avatar} outfit={child.outfit} size={150} mood={lv && !passed ? 'happy' : 'cheer'} />
+      <div className="reward-pair">
+        <Buddy character={child.avatar} outfit={child.outfit} size={130} mood={lv && !passed ? 'happy' : 'cheer'} />
+        <BoboPose size={140} pose={lv && !passed ? 'happy' : 'cheer'} />
+      </div>
       <h1 className="reward-title">
         {lv
           ? ui(passed ? 'levelClear' : 'levelTryAgain', lang, { n: lv.def.number })
