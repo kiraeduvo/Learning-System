@@ -1,0 +1,90 @@
+.xp-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+  min-width: 220px;
+}
+.xp-bar.compact {
+  min-width: 0;
+  padding: 6px 12px 6px 6px;
+}
+.xp-stage {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e4f6ec;
+  font-size: 28px;
+  animation: lv-pop 0.5s both;
+}
+.xp-bar.compact .xp-stage {
+  width: 36px;
+  height: 36px;
+  font-size: 23px;
+}
+.xp-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 110px;
+}
+.xp-bar.compact .xp-main {
+  min-width: 84px;
+}
+.xp-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.xp-bar.compact .xp-label {
+  font-size: 14px;
+}
+.xp-gain {
+  color: #2fa36b;
+}
+.xp-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: #e8e0d2;
+  overflow: hidden;
+}
+.xp-bar.compact .xp-track {
+  height: 9px;
+}
+.xp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6fd39a, #2fb37a);
+  transition: width 0.9s ease;
+}
+.xp-bar.levelup {
+  box-shadow:
+    0 0 0 4px #ffd54a,
+    0 4px 0 rgba(0, 0, 0, 0.08);
+}
+.xp-up {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #ffd54a;
+  font-weight: 700;
+  font-size: 17px;
+  animation: lv-pop 0.5s both;
+}

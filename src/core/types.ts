@@ -308,6 +308,8 @@ export interface ChildProfile {
   collection: string[]
   /** 每日打卡：盖过章的日子（YYYY-MM-DD，排好） */
   checkins: string[]
+  /** Bobo 的经验（等级从这里算） */
+  xp: number
 }
 
 export interface AppData {

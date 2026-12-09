@@ -11,6 +11,8 @@ import { CoinIcon, ItemArt, StarIcon } from '../ui/art'
 import { BoboPose } from '../ui/BoboPose'
 import { Buddy } from '../ui/Buddy'
 import { ItemPicture } from '../ui/outfitArt'
+import { XpBar } from '../ui/XpBar'
+import { levelOf } from '../core/xp'
 import { limitReached } from './Home'
 import type { SessionSummary } from './Session'
 import './wardrobe.css'
@@ -47,6 +49,10 @@ export function Reward({
       ? [ui(lv.stars > 0 ? 'levelClear' : 'levelTryAgain', lang, { n: lv.def.number })]
       : [ui('sessionStars', lang, { n: summary.stars })]
     if (summary.coins) lines.push(ui('coinsEarned', lang, { n: summary.coins }))
+    if (summary.xp) {
+      const after = levelOf(summary.xp.before + summary.xp.gained).level
+      if (after > levelOf(summary.xp.before).level) lines.push(ui('boboLevelUp', lang, { n: after }))
+    }
     if (summary.stamp)
       lines.push(
         summary.stamp.bonus
@@ -102,6 +108,7 @@ export function Reward({
           <CoinIcon size={40} />+{summary.coins}
         </div>
       )}
+      {summary.xp && <XpBar from={summary.xp.before} gained={summary.xp.gained} lang={lang} />}
       {summary.stamp && (
         <div className="reward-stamp" data-reward-stamp={summary.stamp.streak}>
           <span className="reward-stamp-emoji">{summary.stamp.emoji}</span>

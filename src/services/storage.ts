@@ -1,5 +1,6 @@
 // 存档：全部存在手机里（不需要上网）。也可以导出/还原备份。
 
+import { startingXp } from '../core/xp'
 import { checkinsFromSessions } from '../core/checkin'
 import { COLLECTIBLE_BY_ID, START_COINS } from '../core/collection'
 import { Preferences } from '@capacitor/preferences'
@@ -61,6 +62,7 @@ export function newChild(name: string, birthYear: number, avatar: AvatarId, lang
     coins: START_COINS,
     collection: [],
     checkins: [],
+    xp: 0,
   }
 }
 
@@ -119,6 +121,10 @@ function normalizeChild(raw: unknown): ChildProfile | null {
     checkins: Array.isArray(c.checkins)
       ? checkinsFromSessions(c.checkins.map((date) => ({ date })))
       : checkinsFromSessions(Array.isArray(c.sessions) ? c.sessions : []),
+    xp:
+      typeof c.xp === 'number' && c.xp >= 0
+        ? Math.floor(c.xp)
+        : startingXp(typeof c.stars === 'number' ? c.stars : 0, Array.isArray(c.sessions) ? c.sessions.length : 0),
   }
 }
 

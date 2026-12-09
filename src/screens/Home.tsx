@@ -4,6 +4,7 @@
 //   探索：故事、儿歌、聊天、打卡、贴纸册
 //   游戏：小游戏、盲盒、换装
 
+import { XpBar } from '../ui/XpBar'
 import { useEffect, useState, type ReactNode } from 'react'
 import { streakOn } from '../core/checkin'
 import { dateKey } from '../core/dates'
@@ -38,6 +39,8 @@ let greeted = false
 type Tab = 'buddy' | 'learn' | 'explore' | 'play'
 /** 从别的画面回来，停在刚才的分页 */
 let lastTab: Tab = 'buddy'
+/** 每个孩子上次在主页看到的经验 */
+const lastXp: Record<string, number> = {}
 
 export type NextAction = { kind: 'practice' } | { kind: 'level'; level: LevelDef } | { kind: 'rest' }
 
@@ -117,6 +120,12 @@ export function Home({
     lastTab = t
     setTabState(t)
   }
+  const [bag, setBag] = useState(false)
+  // 经验条：上次在主页看到的经验 → 现在的（回到主页的时候会涨上去）
+  const [xpFrom] = useState(() => (child ? Math.min(lastXp[child.id] ?? child.xp, child.xp) : 0))
+  useEffect(() => {
+    if (child) lastXp[child.id] = child.xp
+  }, [child])
   const [talking, setTalking] = useState(false)
   const [cheer, setCheer] = useState(false)
   const [pulse, setPulse] = useState(0)
@@ -247,6 +256,7 @@ export function Home({
       {tab === 'buddy' && (
         <main className="buddy-home" data-buddy-home>
           <div className="buddy-stage">
+            <span className="stage-bg" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}bobo/bobo-home.webp)` }} />
             <button
               type="button"
               className="bobo-hero"
@@ -266,7 +276,7 @@ export function Home({
               <BoboVideo state={boboState} pulse={pulse} />
             </button>
           </div>
-          <div className="buddy-side">
+          <div className="buddy-card">
             <button type="button" className="buddy-bubble" onClick={() => say(bubble)} data-bubble>
               <span className="speaker">🔊</span>
               <span>{bubble}</span>
@@ -286,11 +296,6 @@ export function Home({
                     : ui('btnPractice', lang)}
               </span>
             </button>
-            <button type="button" className="mic-big" onClick={tap(onChat)} data-chat-big>
-              <span className="mic-big-icon">🎤</span>
-              <span>{ui('chatTile', lang, { buddy: 'Bobo' })}</span>
-              {hasKey === false && <span className="chat-tile-lock">🔒</span>}
-            </button>
             {reward && (
               <div className="reward-bar" aria-label="reward goal">
                 <span className="reward-gift">🎁</span>
@@ -303,6 +308,40 @@ export function Home({
               </div>
             )}
           </div>
+          <div className="buddy-bottom">
+            <XpBar from={xpFrom} gained={child.xp - xpFrom} lang={lang} compact />
+            <button type="button" className="mic-big" onClick={tap(onChat)} data-chat-big>
+              <span className="mic-big-icon">🎤</span>
+              <span className="mic-big-label">{ui('chatTile', lang, { buddy: 'Bobo' })}</span>
+              {hasKey === false && <span className="chat-tile-lock">🔒</span>}
+            </button>
+            <button type="button" className="backpack-btn" onClick={tap(() => setBag(true))} data-backpack>
+              <span>🎒</span>
+              <span className="backpack-label">{ui('backpack', lang)}</span>
+            </button>
+          </div>
+          {bag && (
+            <div className="bag-sheet" onClick={() => setBag(false)} data-bag-sheet>
+              <div className="bag-panel" onClick={(e) => e.stopPropagation()}>
+                <button type="button" className="bag-item" onClick={tap(onBoxes)} data-bag="box">
+                  <GiftBox size={60} color="#ff7aa2" dark="#d9557f" />
+                  <span>{ui('mysteryBox', lang)}</span>
+                  <span className="bag-coins">
+                    <CoinIcon size={16} />
+                    {child.coins}
+                  </span>
+                </button>
+                <button type="button" className="bag-item" onClick={tap(onStickers)} data-bag="stickers">
+                  <span className="bag-emoji">📒</span>
+                  <span>{ui('stickers', lang)}</span>
+                </button>
+                <button type="button" className="bag-item" onClick={tap(onWardrobe)} data-bag="wardrobe">
+                  <Buddy character={child.avatar} outfit={child.outfit} size={64} />
+                  <span>{ui('dressUp', lang)}</span>
+                </button>
+              </div>
+            </div>
+          )}
         </main>
       )}
 

@@ -290,6 +290,9 @@ type UiKey =
   | 'levelLocked'
   | 'mapDone'
   | 'coinsEarned'
+  | 'boboLevelUp'
+  | 'boboLevel'
+  | 'backpack'
   | 'mysteryBox'
   | 'notEnoughCoins'
   | 'seriesDone'
@@ -360,6 +363,9 @@ const UI: Record<UiKey, Record<Lang, string>> = {
   map: { zh: '地图', ms: 'Peta', en: 'Map' },
   levelLocked: { zh: '先过前面的关哦！', ms: 'Lulus tahap sebelum ini dulu!', en: 'Finish the level before it first!' },
   mapDone: { zh: '全部过关了，好棒！', ms: 'Semua tahap lulus, hebat!', en: 'All levels clear. Amazing!' },
+  boboLevelUp: { zh: 'Bobo 升级了！第 {n} 级！', ms: 'Bobo naik tahap! Tahap {n}!', en: 'Bobo levelled up! Level {n}!' },
+  boboLevel: { zh: 'Lv {n}', ms: 'Lv {n}', en: 'Lv {n}' },
+  backpack: { zh: '背包', ms: 'Beg', en: 'Backpack' },
   coinsEarned: { zh: '还有 {n} 个金币！', ms: 'Dan {n} syiling!', en: 'And {n} coins!' },
   mysteryBox: { zh: '盲盒', ms: 'Kotak misteri', en: 'Mystery box' },
   notEnoughCoins: {

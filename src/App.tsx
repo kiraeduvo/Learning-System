@@ -1,3 +1,4 @@
+import { xpGain, type XpKind } from './core/xp'
 import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
@@ -51,6 +52,16 @@ type Screen =
   | { name: 'wardrobe' }
   | { name: 'parent' }
   | { name: 'pick' }
+
+/** 这一次是哪一种（加经验用） */
+function xpKindOf(s: SessionSummary, chat: boolean): XpKind {
+  if (chat) return 'chat'
+  if (s.enLesson) return 'enLesson'
+  if (s.lesson) return 'lesson'
+  if (s.story) return 'story'
+  if (s.minigame) return 'game'
+  return s.level ? 'level' : 'practice'
+}
 
 export default function App() {
   const { data, child, updateChild } = useStore()
@@ -113,7 +124,10 @@ export default function App() {
     const now = Date.now()
     const stamp = child ? stampToday(child, now).stamp : null
     if (stamp) updateChild((c) => stampToday(c, now).child)
-    setScreen({ name: 'reward', summary: stamp ? { ...summary, stamp } : summary, chat })
+    const gained = xpGain(xpKindOf(summary, !!chat), summary.stars)
+    const before = child?.xp ?? 0
+    updateChild((c) => ({ ...c, xp: c.xp + gained }))
+    setScreen({ name: 'reward', summary: { ...summary, ...(stamp ? { stamp } : {}), xp: { gained, before } }, chat })
   }
 
   switch (screen.name) {

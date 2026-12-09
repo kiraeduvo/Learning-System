@@ -56,6 +56,8 @@ export interface SessionSummary {
   enLesson?: string
   /** 今天第一次玩完：盖的章（App 加上去的） */
   stamp?: Stamp
+  /** Bobo 加的经验（App 加上去的）：加了几点、加之前有几点 */
+  xp?: { gained: number; before: number }
 }
 
 export function Session({
