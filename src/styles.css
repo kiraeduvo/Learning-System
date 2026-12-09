@@ -839,10 +839,61 @@ textarea {
 
 .reward {
   align-items: center;
-  justify-content: center;
   gap: 12px;
   text-align: center;
   overflow-y: auto;
+}
+/* 内容太多的时候可以往下滑，上面也不会被切掉（不用 justify-content: center） */
+.reward-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.reward > .reward-col:first-child {
+  margin-top: auto;
+}
+.reward > .reward-col:last-child {
+  margin-bottom: auto;
+}
+/* 横着：左边星星、金币、经验，右边礼物和按钮 */
+.reward.landscape {
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3vw;
+  overflow: hidden;
+}
+.reward.landscape .reward-col {
+  flex: 1;
+  max-width: 480px;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.reward.landscape .reward-col > :first-child {
+  margin-top: auto;
+}
+.reward.landscape .reward-col > :last-child {
+  margin-bottom: auto;
+}
+.reward.landscape .reward-title {
+  font-size: 26px;
+}
+.reward.landscape .reward-actions {
+  margin-top: 4px;
+}
+.reward.landscape .reward-col:first-child,
+.reward.landscape .reward-col:last-child {
+  margin: 0;
+}
+.reward.landscape .wd-reward-gifts,
+.reward.landscape .reward-stamp {
+  zoom: 0.8;
 }
 .reward-title {
   font-size: clamp(26px, 6vw, 40px);
