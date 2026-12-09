@@ -13,7 +13,7 @@
   - [x] 大的 🎤「跟小熊聊天」按钮
   - [x] 底部 4 个分页：小熊 / 课程（地图、动画课）/ 探索（故事、儿歌）/ 游戏（小游戏、盲盒）
   - [x] 主页播 Bobo 的影片（呼吸、挥手打招呼、说话、听；第二十三批）
-  - [ ] 还差 bobo-think、bobo-cheer 两段（现在用 listen、wave 代替）
+  - [x] 6 段都有了：点 Bobo 会先欢呼再说话
   - [ ] Bobo 状态机：待机（呼吸、眨眼）/ 说话 / 在听 / 思考 / 开心 / 难过，每一页都用同一套
 - [ ] 2. 英文微课：先做透 1 课「Tapi 的水果摊」（apple、banana、watermelon）
   - [ ] 看 Tapi 的短片 → Bobo 教 → 听音点图 → 跟着说（宽松；3 秒没声音就示范）→ 跟 Tapi 小对话 2–3 轮 → 奖励
@@ -33,13 +33,11 @@
 - 不做：真人样的老师、前置镜头小窗、多个老师人格（先把 Bobo 做好）、登入、付费、排行榜
 
 ### 等你：素材（清单）
-- [ ] Bobo 影片 2 段：bobo-think（想一想）、bobo-cheer（欢呼）——开头画面跟其他 4 段一样
-- [ ] Tapi 图 2 张：tapi.png（白底角色图）、tapi-stall.png（水果摊开头画面）
-- [ ] Tapi 影片 5 段：tapi-hello、tapi-apple、tapi-banana、tapi-watermelon、tapi-bye
 - [ ] Bobo 白底动作图 10 张（docs/mascot-art.md，跟影片同一个画风）：课里当老师、聊天、奖励画面用
 - [ ] 手机试玩：装 APK、给孩子玩 2–3 天，告诉我卡在哪里
 - [ ] API key：家长区设定，聊天才能用
-- [x] Bobo 影片 4 段（idle、wave、talk、listen）
+- [x] Bobo 影片 6 段（idle、wave、talk、listen、think、cheer）
+- [x] Tapi 影片 5 段（hello、apple、banana、watermelon、bye），放在 public/lesson/，第一课用
 - [x] 11 首音乐
 
 ### 需要你做的（我在云端做不到）

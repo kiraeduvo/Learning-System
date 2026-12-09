@@ -8,14 +8,14 @@ import { useEffect, useRef, useState } from 'react'
 export type BoboState = 'idle' | 'wave' | 'talk' | 'listen' | 'think' | 'cheer'
 
 /** 已经有的短片；还没有的用别的代替 */
-const CLIPS: BoboState[] = ['idle', 'wave', 'talk', 'listen']
+const CLIPS: BoboState[] = ['idle', 'wave', 'talk', 'listen', 'think', 'cheer']
 const FALLBACK: Record<BoboState, BoboState> = {
   idle: 'idle',
   wave: 'wave',
   talk: 'talk',
   listen: 'listen',
-  think: 'listen',
-  cheer: 'wave',
+  think: 'think',
+  cheer: 'cheer',
 }
 const ONE_SHOT = new Set<BoboState>(['wave', 'cheer'])
 

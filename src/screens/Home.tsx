@@ -121,7 +121,7 @@ export function Home({
   const [cheer, setCheer] = useState(false)
   const [pulse, setPulse] = useState(0)
   const [waving, setWaving] = useState(!greeted)
-  const boboState: BoboState = talking ? 'talk' : cheer ? 'cheer' : waving ? 'wave' : 'idle'
+  const boboState: BoboState = cheer ? 'cheer' : talking ? 'talk' : waving ? 'wave' : 'idle'
   const action = child ? nextAction(child) : null
   const bubble = !child || !action
     ? ''
@@ -254,9 +254,12 @@ export function Home({
               onClick={() => {
                 sfx.unlock()
                 setPulse((n) => n + 1)
+                // 先跳一跳欢呼，再说一次
                 setCheer(true)
-                window.setTimeout(() => setCheer(false), 2500)
-                say(bubble)
+                window.setTimeout(() => {
+                  setCheer(false)
+                  say(bubble)
+                }, 2600)
               }}
               aria-label="Bobo"
               data-mascot
